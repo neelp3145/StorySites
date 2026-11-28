@@ -92,6 +92,12 @@
   force = true
 
 [[redirects]]
+  from = "/api/offer-checkout"
+  to = "/.netlify/functions/offer-checkout"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/api/stripe-webhook"
   to = "/.netlify/functions/stripe-webhook"
   status = 200

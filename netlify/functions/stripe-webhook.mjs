@@ -59,6 +59,8 @@ export async function handler(event) {
         typeof session.payment_intent === "string"
           ? session.payment_intent
           : session.payment_intent?.id || null;
+      const projectId = session.metadata?.project_id || "";
+      const checkoutType = session.metadata?.type || "";
 
       const { data: invoice } = await supabase
         .from("invoices")
@@ -69,6 +71,14 @@ export async function handler(event) {
       if (!invoice) {
         console.warn("Invoice not found for Stripe session", invoiceId);
       } else if (String(invoice.status).toLowerCase() !== "paid") {
+        const paidNote = [
+          `Paid via Stripe Checkout (${session.id})`,
+          paymentIntent ? `payment_intent=${paymentIntent}` : "",
+          projectId ? `PROJECT_ID=${projectId}` : "",
+          checkoutType ? `type=${checkoutType}` : "",
+        ]
+          .filter(Boolean)
+          .join(" · ");
         const { error } = await supabase
           .from("invoices")
           .update({
@@ -77,9 +87,7 @@ export async function handler(event) {
             stripe_payment_intent: paymentIntent,
             paid_at: new Date().toISOString(),
             updated_at: new Date().toISOString(),
-            notes: [invoice.notes, `Paid via Stripe Checkout (${session.id})`]
-              .filter(Boolean)
-              .join("\n"),
+            notes: [invoice.notes, paidNote].filter(Boolean).join("\n"),
           })
           .eq("id", invoiceId);
         if (error) {

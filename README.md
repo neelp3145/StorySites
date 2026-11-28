@@ -71,8 +71,10 @@ Invoices can be paid through [Stripe Checkout](https://docs.stripe.com/payments/
 2. On **storysite-entry** Netlify env, set `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`
 3. In Stripe Dashboard → Developers → Webhooks, add endpoint:
    `https://storysite-entry.netlify.app/api/stripe-webhook`
-   for event `checkout.session.completed`
-4. In the management portal **Invoices** tab, click **Collect payment**
+   for event `checkout.session.completed` (and optionally `checkout.session.async_payment_succeeded`)
+4. In the management portal **Invoices** tab, click **Collect payment**, **or** use the branded offer
+   **Approve Proposal & Cost** button, which opens `/api/offer-checkout` and creates (or reuses) the
+   matching invoice before redirecting to Stripe Checkout
 
 ## Production setup
 

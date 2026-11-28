@@ -258,6 +258,9 @@ export function invoiceToPortal(row) {
     due: row.due_date || "",
     notes: row.notes || "",
     customer_id: row.customer_id != null ? String(row.customer_id) : null,
+    stripe_session_id: row.stripe_session_id || "",
+    stripe_payment_intent: row.stripe_payment_intent || "",
+    paid_at: row.paid_at || "",
   };
 }
 
