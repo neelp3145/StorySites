@@ -80,10 +80,14 @@ function detail(){
   if(stageFocus==null||stageFocus>unlocked) stageFocus=unlocked;
   const focus=stageFocus;
   const viewStep=focus===unlocked?s:stageStepFor(focus,s,q);
+  const phaseLabel=phase(p);
+  const nextActionBadge=(focus!==2 && (phaseLabel==='Send offer'||phaseLabel==='Prepare offer'))
+    ? `<button type="button" class="button light" data-cmd="stage-goto:2">Go to Offer</button>`
+    : `<span class="pill ${s>=10?'ready':'pending'}">${esc(phaseLabel)}</span>`;
   return intro('Customer workspace',esc(p.name),`${esc(p.email)} · ${esc(p.service)}`,
     `<button class="button" data-view="customers">← All customers</button>`)+
     renderStepbar(focus,unlocked)+
-    `<div class="layout2"><div><div class="card strong"><div class="row between"><h2>One clear next action</h2><span class="pill ${s>=10?'ready':'pending'}">${esc(phase(p))}</span></div>${actionBox(p,q,viewStep,s)}</div>`+
+    `<div class="layout2"><div><div class="card strong"><div class="row between"><h2>One clear next action</h2>${nextActionBadge}</div>${actionBox(p,q,viewStep,s)}</div>`+
     `<div class="card"><div class="row between"><h2>Customer Materials & Discovery</h2>${p.discoveryReviewedAt?'<button class="button" data-cmd="discovery">Update discovery</button>':''}</div><p class="muted tiny">Capture information during your consultation and update it whenever more materials arrive.</p>${summaryDiscovery(p)}<div class="hr"></div><div class="row between"><h3>Customer files</h3><button class="button" data-cmd="file-upload">＋ Add file</button></div>${fileRows(p,q,4)}</div>`+
     `<div class="card"><div class="row between"><h2>Project and agreement record</h2>${q?`<span class="pill">${esc(q.id)}</span>`:''}</div>${q?projectSummary(q):'<p class="muted">No offer created yet. After your consultation, prepare a Personalized Offer.</p>'}</div></div>`+
     `<div><div class="card"><h2>Customer details</h2>${[['Email',p.email],['Service',p.service],['First inquiry',short(p.received)],['Contact status','Contacted on '+short(p.contactedAt)],['Contact method',p.contactMethod||'—']].map(([k,v])=>`<div class="kv"><span class="label">${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}<button class="button" data-cmd="edit-customer">Edit details</button></div>`+
@@ -101,7 +105,7 @@ function actionBox(p,q,s,actualS){actualS=actualS==null?s:actualS;
   if(browsingPast&&s!==3)return `<h2>${title}</h2><p>${desc}</p><p class="muted tiny">Browsing a completed stage. Use the arrows to return to the current next action.</p><div class="row">${q?.offer?`<button class="button" data-cmd="${q.accepted?'preview':'offer'}">${q.accepted?'View Offer':'Edit offer'}</button>`:''}</div>`;
   // Offer draft: keep preview/edit, plus explicit mark-sent to unlock Approval.
   if(s===3&&q?.offer&&!q.offer.sentAt){
-    return `<h2>${title}</h2><p>${desc}</p><div class="row"><button class="button primary" data-cmd="offer-email">Preview & Send Branded Offer →</button><button class="button" data-cmd="offer-sent">I've sent the offer</button><button class="button" data-cmd="offer">Edit offer</button></div>`;
+    return `<h2>${title}</h2><p>${desc}</p><div class="row"><button class="button primary" data-cmd="offer-email">Preview & Send Branded Offer →</button><button class="button" data-cmd="offer">Edit offer</button><button class="button" data-cmd="offer-sent">I've sent the offer</button></div>`;
   }
   if(s===3&&q?.offer?.sentAt){
     return `<h2>Offer sent — awaiting customer</h2><p>Proposal v${esc(q.offer.version)} was marked sent. When ${esc(p.name)} has sent their confirmation, verify it here to unlock Payment.</p><div class="row"><button class="button primary" data-cmd="import-approval">Confirm Customer Approval →</button><button class="button" data-cmd="preview">View Offer</button></div>`;
