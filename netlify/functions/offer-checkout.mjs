@@ -1,5 +1,5 @@
 import { getSupabaseAdmin, json } from "../lib/supabase.mjs";
-import { appOrigin, getStripe } from "../lib/stripe.mjs";
+import { appOrigin, getStripe, stripeKeyFingerprint } from "../lib/stripe.mjs";
 
 const PROJECT_MARKER = "PROJECT_ID=";
 
@@ -348,14 +348,22 @@ export async function handler(event) {
     console.error("offer-checkout error", error);
     const status = Number(error.statusCode) || 500;
     const raw = String(error.message || "Could not start checkout.");
+    const fingerprint = stripeKeyFingerprint();
     const expiredKey = /expired api key/i.test(raw);
-    const missingKey = status === 503 || /missing stripe_secret_key/i.test(raw);
-    const message = expiredKey
-      ? "Stripe is misconfigured on the server: stripe_payment_key on storysite-entry is expired. Update it in Netlify with a valid sk_test_… or sk_live_… key, then redeploy."
-      : missingKey
-        ? raw || "Stripe is not configured yet. Set stripe_payment_key on storysite-entry."
-        : raw;
-    const code = expiredKey || missingKey ? 503 : status;
+    const invalidKey = /invalid api key|invalid_api_key/i.test(raw);
+    const missingKey =
+      status === 503 ||
+      /missing stripe_payment_key/i.test(raw) ||
+      /must be a stripe secret key/i.test(raw);
+    let message = raw;
+    if (expiredKey) {
+      message = `Stripe rejected stripe_payment_key as expired (${fingerprint}). In Stripe Dashboard → Developers → API keys, roll/create a new Secret key (sk_live_… or sk_test_…), paste it into Netlify storysite-entry → stripe_payment_key for all contexts, then Clear cache and deploy.`;
+    } else if (invalidKey) {
+      message = `Stripe rejected stripe_payment_key as invalid (${fingerprint}). Confirm the full secret was pasted with no spaces/quotes, then Clear cache and deploy storysite-entry.`;
+    } else if (missingKey) {
+      message = raw || "Stripe is not configured yet. Set stripe_payment_key on storysite-entry.";
+    }
+    const code = expiredKey || invalidKey || missingKey ? 503 : status;
     if (wantsJson) {
       return json(code, { ok: false, message }, origin);
     }
