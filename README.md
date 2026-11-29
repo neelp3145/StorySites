@@ -68,8 +68,8 @@ so Stripe cancel URLs and CORS point at the live portal.
 Invoices can be paid through [Stripe Checkout](https://docs.stripe.com/payments/checkout).
 
 1. Run `supabase/migrations/005_invoice_stripe_fields.sql`
-2. On **storysite-entry** Netlify env, set `stripe_payment_key` (Stripe secret / private key)
-   and `STRIPE_WEBHOOK_SECRET`
+2. On **storysite-entry** Netlify env, set `STRIPE_SECRET_KEY` (Stripe secret key,
+   `sk_test_…` or `sk_live_…`) and `STRIPE_WEBHOOK_SECRET`
 3. In Stripe Dashboard → Developers → Webhooks, add endpoint:
    `https://storysite-entry.netlify.app/api/stripe-webhook`
    for event `checkout.session.completed` (and optionally `checkout.session.async_payment_succeeded`)

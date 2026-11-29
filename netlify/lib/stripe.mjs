@@ -36,24 +36,24 @@ function keyFingerprint(value) {
   return `${prefix}…${suffix} (len ${value.length})`;
 }
 
-/** Stripe secret from Netlify `stripe_payment_key` only. */
+/** Stripe secret from Netlify `STRIPE_SECRET_KEY`. */
 export function stripeSecretKey() {
-  return envValue("stripe_payment_key").value;
+  return envValue("STRIPE_SECRET_KEY").value;
 }
 
 /** Safe summary of the configured secret (prefix + last 4 only). */
 export function stripeKeyFingerprint() {
-  const { name, value } = envValue("stripe_payment_key");
-  if (!value) return "stripe_payment_key=(missing)";
-  return `${name || "stripe_payment_key"}=${keyFingerprint(value)}`;
+  const { name, value } = envValue("STRIPE_SECRET_KEY");
+  if (!value) return "STRIPE_SECRET_KEY=(missing)";
+  return `${name || "STRIPE_SECRET_KEY"}=${keyFingerprint(value)}`;
 }
 
 export function getStripe() {
-  const { name, value } = envValue("stripe_payment_key");
+  const { name, value } = envValue("STRIPE_SECRET_KEY");
   if (!value) {
     const present = stripeRelatedEnvNames() || "(none)";
     const err = new Error(
-      `Missing stripe_payment_key on storysite-entry. Add it under Netlify → storysite-entry → Environment variables, then clear-cache redeploy. Stripe-related env keys visible to this function: ${present}.`
+      `Missing STRIPE_SECRET_KEY on storysite-entry. Add it under Netlify → storysite-entry → Environment variables, then clear-cache redeploy. Stripe-related env keys visible to this function: ${present}.`
     );
     err.statusCode = 503;
     throw err;
@@ -61,14 +61,13 @@ export function getStripe() {
 
   if (!/^sk_(test|live)_/.test(value)) {
     const err = new Error(
-      `stripe_payment_key must be a Stripe secret key starting with sk_test_ or sk_live_. Loaded ${name}=${keyFingerprint(value)}. Publishable (pk_) and restricted (rk_) keys will not work here.`
+      `STRIPE_SECRET_KEY must be a Stripe secret key starting with sk_test_ or sk_live_. Loaded ${name}=${keyFingerprint(value)}. Publishable (pk_) and restricted (rk_) keys will not work here.`
     );
     err.statusCode = 503;
     throw err;
   }
 
   const stripe = new Stripe(value);
-  // Attach fingerprint for better function error messages (never log full secret).
   stripe._storysitesKeyFingerprint = `${name}=${keyFingerprint(value)}`;
   return stripe;
 }
