@@ -353,7 +353,7 @@ export async function handler(event) {
     const message = expiredKey
       ? "Stripe is misconfigured on the server: stripe_payment_key on storysite-entry is expired. Update it in Netlify with a valid sk_test_… or sk_live_… key, then redeploy."
       : missingKey
-        ? "Stripe is not configured yet. Set stripe_payment_key on storysite-entry."
+        ? raw || "Stripe is not configured yet. Set stripe_payment_key on storysite-entry."
         : raw;
     const code = expiredKey || missingKey ? 503 : status;
     if (wantsJson) {

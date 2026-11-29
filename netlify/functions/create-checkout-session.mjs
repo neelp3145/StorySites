@@ -129,7 +129,8 @@ export async function handler(event) {
         ok: false,
         message:
           status === 503
-            ? "Stripe is not configured yet. Set stripe_payment_key."
+            ? error.message ||
+              "Stripe is not configured yet. Set stripe_payment_key on storysite-entry."
             : error.message || "Could not create Checkout session.",
       },
       origin

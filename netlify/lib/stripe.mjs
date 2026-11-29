@@ -1,15 +1,42 @@
 import Stripe from "stripe";
 
-/** Stripe secret from Netlify env var `stripe_payment_key`. */
+function envValue(...names) {
+  for (const name of names) {
+    const value = process.env[name];
+    if (value != null && String(value).trim()) return String(value).trim();
+  }
+  // Case-insensitive fallback (Netlify UI name is stripe_payment_key).
+  const wanted = new Set(names.map((n) => n.toLowerCase()));
+  for (const [key, value] of Object.entries(process.env)) {
+    if (wanted.has(key.toLowerCase()) && value != null && String(value).trim()) {
+      return String(value).trim();
+    }
+  }
+  return "";
+}
+
+function stripeRelatedEnvNames() {
+  return Object.keys(process.env)
+    .filter((key) => /stripe/i.test(key))
+    .sort()
+    .join(", ");
+}
+
+/** Stripe secret from Netlify `stripe_payment_key` (STRIPE_SECRET_KEY as fallback). */
 export function stripeSecretKey() {
-  return String(process.env.stripe_payment_key || "").trim();
+  return envValue(
+    "stripe_payment_key",
+    "STRIPE_PAYMENT_KEY",
+    "STRIPE_SECRET_KEY"
+  );
 }
 
 export function getStripe() {
   const key = stripeSecretKey();
   if (!key) {
+    const present = stripeRelatedEnvNames() || "(none)";
     const err = new Error(
-      "Missing stripe_payment_key. Set it on storysite-entry in Netlify."
+      `Missing stripe_payment_key on storysite-entry. Add it under Netlify → storysite-entry → Environment variables (not the portal site), then clear-cache redeploy. Stripe-related env keys visible to this function: ${present}.`
     );
     err.statusCode = 503;
     throw err;
