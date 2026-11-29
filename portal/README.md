@@ -37,3 +37,10 @@ Use `?api=local` only when Netlify Functions are running locally.
 
 Ensure **storysite-entry** allows origin `https://portal-experiment.netlify.app`
 (already listed in `netlify/lib/origins.mjs`).
+
+## Stripe (Approve Proposal & Cost)
+
+Use this portal to create and send offers. The customer button calls
+`https://storysite-entry.netlify.app/api/offer-checkout` — set
+`STRIPE_SECRET_KEY` (`sk_live_…` / `sk_test_…`) on the **storysite-entry**
+Netlify site, not on portal-experiment (this site has no functions).
