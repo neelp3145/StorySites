@@ -346,14 +346,19 @@ export async function handler(event) {
     return redirect(session.url);
   } catch (error) {
     console.error("offer-checkout error", error);
-    const status = error.statusCode || 500;
-    const message =
-      status === 503
-        ? "Stripe is not configured yet. Set STRIPE_SECRET_KEY."
-        : error.message || "Could not start checkout.";
+    const status = Number(error.statusCode) || 500;
+    const raw = String(error.message || "Could not start checkout.");
+    const expiredKey = /expired api key/i.test(raw);
+    const missingKey = status === 503 || /missing stripe_secret_key/i.test(raw);
+    const message = expiredKey
+      ? "Stripe is misconfigured on the server: the STRIPE_SECRET_KEY on storysite-entry is expired. Replace it in Netlify with a valid sk_test_… or sk_live_… key, then redeploy."
+      : missingKey
+        ? "Stripe is not configured yet. Set STRIPE_SECRET_KEY on storysite-entry."
+        : raw;
+    const code = expiredKey || missingKey ? 503 : status;
     if (wantsJson) {
-      return json(status, { ok: false, message }, origin);
+      return json(code, { ok: false, message }, origin);
     }
-    return htmlPage(status, "Checkout unavailable", message);
+    return htmlPage(code, "Checkout unavailable", message);
   }
 }
