@@ -1,20 +1,15 @@
 import Stripe from "stripe";
 
-/** Netlify may use stripe_payment_key (preferred) or the usual STRIPE_SECRET_KEY. */
+/** Stripe secret from Netlify env var `stripe_payment_key`. */
 export function stripeSecretKey() {
-  return (
-    process.env.stripe_payment_key ||
-    process.env.STRIPE_PAYMENT_KEY ||
-    process.env.STRIPE_SECRET_KEY ||
-    ""
-  ).trim();
+  return String(process.env.stripe_payment_key || "").trim();
 }
 
 export function getStripe() {
   const key = stripeSecretKey();
   if (!key) {
     const err = new Error(
-      "Missing Stripe secret. Set stripe_payment_key (or STRIPE_SECRET_KEY) on storysite-entry."
+      "Missing stripe_payment_key. Set it on storysite-entry in Netlify."
     );
     err.statusCode = 503;
     throw err;
