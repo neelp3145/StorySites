@@ -80,7 +80,8 @@ Invoices can be paid through [Stripe Checkout](https://docs.stripe.com/payments/
 
 ## Production setup
 
-1. In Supabase SQL Editor, run [`supabase/migrations/001_create_inquiries.sql`](supabase/migrations/001_create_inquiries.sql).
+1. In Supabase SQL Editor, run the migrations under [`supabase/migrations/`](supabase/migrations/)
+   (including `006_deleted_customers.sql` for the portal Deleted customers tab).
 2. On the Netlify site, set:
    - `SUPABASE_URL` = `https://mvlmryudxtoqimaktayh.supabase.co`
    - `SUPABASE_ANON_KEY` = your project’s anon public key  

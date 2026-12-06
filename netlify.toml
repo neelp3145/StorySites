@@ -50,6 +50,12 @@
   force = true
 
 [[redirects]]
+  from = "/api/admin/deleted-customers"
+  to = "/.netlify/functions/admin-deleted-customers"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/api/admin/projects"
   to = "/.netlify/functions/admin-projects"
   status = 200
