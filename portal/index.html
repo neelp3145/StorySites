@@ -41,11 +41,11 @@ async function deleteCustomer(customerId){
 function log(p,action,detail=''){let ev={at:now(),action,detail};p?.events?.unshift(ev);state.events.unshift({...ev,customer:p?.id});persist()}
 const person=()=>state.people.find(x=>x.id===selected);
 const project=(p)=>p?.projects?.[0];
-function step(p){let q=project(p);if(!p.contactedAt)return 0;if(!q)return 1;if(!q.offer)return 2;if(!q.offer.sentAt)return 3;if(!q.accepted)return 4;if(!q.payment||!q.payment.verified)return 5;if(!q.startedAt)return 6;if(!q.reviewAt)return 7;if(!q.finalApproval)return 8;if(!q.delivery)return 9;return 10}
+function step(p){let q=project(p);if(!p.contactedAt)return 0;const hasDiscovery=!!(p.discoveryReviewedAt||Object.values(p.discovery||{}).some(v=>v!=null&&String(v).trim()!==''));if(!hasDiscovery)return 1;if(!q||!q.offer)return 2;if(!q.offer.sentAt)return 3;if(!q.accepted)return 4;if(!q.payment||!q.payment.verified)return 5;if(!q.startedAt)return 6;if(!q.reviewAt)return 7;if(!q.finalApproval)return 8;if(!q.delivery)return 9;return 10}
 const steps=['New inquiry','Discovery','Prepare offer','Send offer','Await acceptance','Await payment','Ready to build','Building / review','Final approval','Launch / handoff','Closed'];
 const phase=p=>steps[step(p)];
 const WORKFLOW_STAGES=['Contact','Discover','Offer','Approval','Payment','Build','Deliver'];
-function phaseIndexFor(s){return s>=10?6:s<=1?1:s<=3?2:s===4?3:s===5?4:s<=8?5:6}
+function phaseIndexFor(s){return s<=0?0:s===1?1:s<=3?2:s===4?3:s===5?4:s<=8?5:6}
 function stageStepFor(stageIdx,s,q){
   if(stageIdx<=0) return 0;
   if(stageIdx===1) return 1;
@@ -136,7 +136,7 @@ function actionBox(p,q,s,actualS){actualS=actualS==null?s:actualS;
   if(s===0&&p.contactedAt)return `<h2>Contact completed</h2><p>First outreach was confirmed on ${short(p.contactedAt)} via ${esc(p.contactMethod||'outreach')}. Use the arrows to move forward through Discover and Offer.</p>`;
   if(!p.contactedAt)return `<h2>Send the introduction first</h2><p>This inquiry remains <strong>New</strong>. Review the request, then actually send the Gmail introduction or make a phone call. Only afterward confirm that outreach occurred. Discovery fields, uploads, and proposal creation remain locked until then.</p><div class="row"><button class="button primary" data-cmd="intro-email:${esc(p.id)}">Open Introduction Draft in Gmail →</button><button class="button" data-cmd="contact:${esc(p.id)}">Confirm I Contacted Them</button></div>`;
   if(s===1&&!p.discoveryReviewedAt&&!Object.values(p.discovery||{}).some(Boolean))return `<h2>Begin customer discovery</h2><p>You've confirmed first outreach. Now capture the customer's needs and materials during your discussion. Save discovery when you're ready to begin the offer.</p><div class="row"><button class="button primary" data-cmd="discovery">Begin Customer Discovery →</button></div>`;
-  const actions=[['Initial inquiry','Reach out by phone or email, then confirm Contacted.','contact:'+p.id,'Mark Contacted'],['Discovery recorded','You can return to discovery at any time, even after sending the offer.','offer','Prepare Personalized Offer'],['Discovery recorded','Prepare a branded offer based on the agreed scope.','offer','Create Personalized Offer'],['Offer draft saved','Opens Gmail with the customer recipient, your sender account, and subject prefilled. Attach the downloaded offer HTML, then send.','offer-email','Preview & Send Branded Offer'],['Offer sent — awaiting customer','When the customer has completed Stripe Checkout from the offer (or otherwise confirmed), verify approval here to unlock Payment.','import-approval','Confirm Customer Approval'],['Acceptance recorded','Request payment, then record verified full payment.','payment','Record Verified Payment'],['Paid — ready to start','Start the approved project.','start','Start Build'],['Build in progress','Share a preview with the customer for feedback.','review','Send for Customer Review'],['Customer reviewing','After revisions, record the customer’s final authorization to publish.','final','Record Final Approval'],['Ready to publish','Record the final live URL or delivered HTML and close the job.','delivery','Record Delivery & Close'],['Project closed','Original project is complete. Create a separate modification for future paid changes.','modification','＋ New Modification']];
+  const actions=[['Initial inquiry','Reach out by phone or email, then confirm Contacted.','contact:'+p.id,'Mark Contacted'],['Capture discovery','Record consultation notes and materials before preparing the offer.','discovery','Begin Customer Discovery'],['Discovery recorded','Prepare a branded offer based on the agreed scope.','offer','Create Personalized Offer'],['Offer draft saved','Opens Gmail with the customer recipient, your sender account, and subject prefilled. Attach the downloaded offer HTML, then send.','offer-email','Preview & Send Branded Offer'],['Offer sent — awaiting customer','When the customer has completed Stripe Checkout from the offer (or otherwise confirmed), verify approval here to unlock Payment.','import-approval','Confirm Customer Approval'],['Acceptance recorded','Request payment, then record verified full payment.','payment','Record Verified Payment'],['Paid — ready to start','Start the approved project.','start','Start Build'],['Build in progress','Share a preview with the customer for feedback.','review','Send for Customer Review'],['Customer reviewing','After revisions, record the customer’s final authorization to publish.','final','Record Final Approval'],['Ready to publish','Record the final live URL or delivered HTML and close the job.','delivery','Record Delivery & Close'],['Project closed','Original project is complete. Create a separate modification for future paid changes.','modification','＋ New Modification']];
   let [title,desc,cmd,label]=actions[s]||actions[1];
   const browsingPast=actualS!=null&&s<actualS;
   const browsingFuture=actualS!=null&&s>actualS;
@@ -687,9 +687,35 @@ document.addEventListener('change',async e=>{if(e.target.id==='restore-file'){le
       try{await loadFromDatabase()}catch(err){console.warn('Reload after contact failed',err)}
     }
   };
-  loadFromDatabase().then(function(){render()}).catch(function(err){
+  let liveSyncTimer=null, liveSyncInFlight=false;
+  async function liveSyncFromServer(){
+    if(liveSyncInFlight||document.hidden) return;
+    if(document.getElementById('modalroot')&&document.getElementById('modalroot').innerHTML.trim()) return;
+    liveSyncInFlight=true;
+    try{
+      const prevIds=new Set((state.people||[]).map(p=>String(p.sourceInquiryId||p.id)));
+      const prevInbox=(state.people||[]).filter(p=>!p.contactedAt).length;
+      await loadFromDatabase();
+      const nextInbox=(state.people||[]).filter(p=>!p.contactedAt).length;
+      const newInquiry=(state.people||[]).some(p=>!p.contactedAt&&!prevIds.has(String(p.sourceInquiryId||p.id)));
+      render();
+      if(newInquiry||nextInbox>prevInbox){
+        const badge=document.querySelector('[data-view="inbox"] em');
+        if(badge) badge.classList.add('pulse');
+      }
+    }catch(err){console.warn('Live sync failed',err)}
+    finally{liveSyncInFlight=false}
+  }
+  function startLiveSync(){
+    if(liveSyncTimer) return;
+    liveSyncTimer=setInterval(liveSyncFromServer, 8000);
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden) liveSyncFromServer(); });
+    window.addEventListener('focus', function(){ liveSyncFromServer(); });
+  }
+  loadFromDatabase().then(function(){render();startLiveSync()}).catch(function(err){
     console.error('Supabase load failed; showing local data', err);
     render();
+    startLiveSync();
   });
 })();
 
