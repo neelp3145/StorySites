@@ -24,27 +24,47 @@ export async function handler(event) {
     return json(204, {}, origin);
   }
 
-  if (event.httpMethod !== "GET") {
-    return json(405, { ok: false, message: "Method not allowed." }, origin);
-  }
-
   try {
     const supabase = getSupabaseAdmin();
-    const { data, error } = await supabase
-      .from("deleted_customers")
-      .select("*")
-      .order("deleted_at", { ascending: false });
 
-    if (error) {
-      console.error("List deleted_customers failed", error);
-      return json(500, { ok: false, message: error.message }, origin);
+    if (event.httpMethod === "GET") {
+      const { data, error } = await supabase
+        .from("deleted_customers")
+        .select("*")
+        .order("deleted_at", { ascending: false });
+
+      if (error) {
+        console.error("List deleted_customers failed", error);
+        return json(500, { ok: false, message: error.message }, origin);
+      }
+
+      return json(
+        200,
+        { ok: true, deleted_customers: (data || []).map(toPortal) },
+        origin
+      );
     }
 
-    return json(
-      200,
-      { ok: true, deleted_customers: (data || []).map(toPortal) },
-      origin
-    );
+    if (event.httpMethod === "DELETE") {
+      // Clear the archive table. Filter required by PostgREST.
+      const { error, count } = await supabase
+        .from("deleted_customers")
+        .delete({ count: "exact" })
+        .gte("id", 0);
+
+      if (error) {
+        console.error("Clear deleted_customers failed", error);
+        return json(500, { ok: false, message: error.message }, origin);
+      }
+
+      return json(
+        200,
+        { ok: true, deleted: count == null ? true : count },
+        origin
+      );
+    }
+
+    return json(405, { ok: false, message: "Method not allowed." }, origin);
   } catch (error) {
     const status = error.statusCode || 500;
     console.error("admin-deleted-customers error", error);
