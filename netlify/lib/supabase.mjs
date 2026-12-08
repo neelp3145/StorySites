@@ -239,7 +239,7 @@ export function projectFromPortalBody(body = {}) {
     err.statusCode = 422;
     throw err;
   }
-  return {
+  const row = {
     customer_name,
     service_type,
     status: projectStatus.toDb(body.status),
@@ -247,6 +247,10 @@ export function projectFromPortalBody(body = {}) {
     notes: body.notes != null ? String(body.notes) : null,
     updated_at: new Date().toISOString(),
   };
+  if (body.customer_id != null && body.customer_id !== "") {
+    row.customer_id = Number(body.customer_id);
+  }
+  return row;
 }
 
 export function invoiceToPortal(row) {
