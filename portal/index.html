@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>StorySites™ | Simple Customer Journey</title><style>
 :root{--ink:#172029;--muted:#697480;--line:#e6e9e9;--orange:#eb6746;--paper:#f6f6f4;--green:#176f53;--nav:#151b20;--blue:#214f80}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 Inter,Arial,Helvetica,sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}a{color:var(--blue)}.app{display:grid;grid-template-columns:225px minmax(0,1fr);min-height:100vh}.side{background:var(--nav);color:white;padding:27px 16px;display:flex;flex-direction:column;gap:18px}.brand{font-size:24px;letter-spacing:-1.2px;font-weight:900;padding:4px 8px 20px;border-bottom:1px solid #363d42}.brand span{color:var(--orange)}.brand small{font-size:9px;display:block;color:#b0b8bd;letter-spacing:2px;font-weight:600;margin-top:3px}.nav{display:grid;gap:7px}.nav button{text-align:left;border:0;color:#b4bfc7;background:transparent;padding:12px 13px;border-radius:10px;font-size:13px;font-weight:700}.nav button.active,.nav button:hover{color:white;background:#343a40}.nav em{float:right;font-style:normal;background:#ea6748;color:white;border-radius:10px;font-size:10px;padding:1px 7px}.sidefoot{margin-top:auto;color:#939da5;font-size:11px;padding:12px 8px;border-top:1px solid #363d42}.main{min-width:0}.top{background:white;padding:18px 30px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:12px}.top b{font-size:12px;letter-spacing:1.3px}.top small{color:var(--muted)}.body{padding:27px 30px;max-width:1400px;margin:auto}h1{font-size:34px;letter-spacing:-1.3px;line-height:1.1;margin:3px 0 9px}h2{font-size:19px;letter-spacing:-.4px;margin:0 0 12px}h3{font-size:15px;margin:0 0 9px}p{margin:6px 0 14px}.muted{color:var(--muted)}.tiny{font-size:11px}.kicker{color:var(--orange);font-size:10px;font-weight:850;letter-spacing:1.8px;text-transform:uppercase}.header{display:flex;align-items:end;justify-content:space-between;gap:14px;margin-bottom:20px}.header p{color:var(--muted);font-size:13px}.button,button.button{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:9px;border:1px solid #dcdede;background:white;padding:10px 13px;font-size:12px;font-weight:800;color:var(--ink);text-decoration:none}.button:hover{border-color:var(--orange)}.button.primary{background:var(--ink);border-color:var(--ink);color:white}.button.orange{background:var(--orange);border-color:var(--orange);color:white}.button.light{background:#fff5f0;border-color:#f6d7ca;color:#a7442d}.button:disabled{opacity:.45;cursor:not-allowed}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:15px}.card.strong{border:2px solid #f2c9bc}.banner{padding:12px 16px;background:#fff7ef;border:1px solid #f6d6c0;border-radius:11px;color:#77533c;font-size:12px;margin:0 0 19px}.good{color:var(--green)}.pill{display:inline-block;border-radius:20px;background:#eef0f0;color:#47545c;padding:5px 10px;font-size:11px;font-weight:750}.pill.ready{background:#e5f5eb;color:#116c48}.pill.pending{background:#fff0df;color:#a15b2d}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.stat{background:white;border:1px solid var(--line);border-radius:15px;padding:19px}.stat strong{display:block;font-size:30px;letter-spacing:-1px;margin:5px 0}.stat small{color:var(--muted)}.listrow{padding:14px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:14px}.listrow:last-child{border:0}.listrow strong{font-size:13px}.listrow p{font-size:12px;color:var(--muted);margin:3px 0 0}.search{width:100%;max-width:370px;border:1px solid var(--line);background:white;border-radius:9px;padding:11px 12px}.field{display:block;margin-bottom:14px}.field>b{display:block;font-size:12px;margin-bottom:6px}.field input,.field textarea,.field select{width:100%;border:1px solid #dce1e2;border-radius:9px;padding:10px 11px;outline-color:var(--orange);background:white}.field textarea{resize:vertical;min-height:82px}.field small{display:block;color:var(--muted);margin-top:5px}.field input[type=checkbox]{width:auto;margin-right:7px}.stepbar{display:flex;gap:5px;overflow:auto;margin-bottom:16px;align-items:center}.stepbar-track{display:flex;gap:5px;flex:1;overflow:auto;min-width:0}.stepbar span{flex:1;min-width:90px;background:#eceded;color:#74808a;border-radius:8px;padding:9px 7px;text-align:center;font-size:10px;font-weight:750}.stepbar span.done{background:#e3f1eb;color:#197452}.stepbar span.current{background:#ffede6;color:#b85634}.stepbar span.is-locked{opacity:.55}.stepnav{flex:0 0 auto;min-width:34px;width:34px;height:34px;padding:0!important}.layout2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(270px,.85fr);gap:16px}.next{background:#1d2830;border-radius:16px;color:white;padding:22px}.next h2{color:white;margin-bottom:8px}.next p{color:#c8d2d8;font-size:12px}.next .button{margin-top:7px}.next .button.primary{background:var(--orange);border-color:var(--orange)}.subhead{padding-top:4px;margin-bottom:12px;border-bottom:1px solid var(--line);padding-bottom:12px}.compacttable{width:100%;border-collapse:collapse}.compacttable th{text-align:left;text-transform:uppercase;letter-spacing:1px;color:#7c8790;font-size:10px;padding:10px 7px;background:#fafafa}.compacttable td{padding:12px 7px;border-bottom:1px solid #eceeee;font-size:12px;vertical-align:middle}.compacttable td:last-child{text-align:right}.empty{padding:28px;text-align:center;color:var(--muted);background:#fafbfb;border-radius:10px}.split{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.label{font-size:11px;color:#6c767d;font-weight:750;text-transform:uppercase;letter-spacing:.6px}.kv{display:grid;grid-template-columns:145px 1fr;gap:9px;border-bottom:1px solid var(--line);padding:9px 0;font-size:12px}.kv:last-child{border:0}.hr{height:1px;background:var(--line);margin:15px 0}.filebox{border:1px dashed #cfd5d5;border-radius:10px;padding:14px;background:#fcfdfd}.modalbg{position:fixed;inset:0;background:#121b22ad;z-index:10;display:grid;place-items:center;padding:15px}.modal{background:white;border-radius:16px;padding:24px;width:min(680px,100%);max-height:92vh;overflow:auto;box-shadow:0 18px 65px #0004}.modal.big{width:min(890px,100%)}.modalhead{display:flex;align-items:start;justify-content:space-between;gap:12px;margin-bottom:13px}.modalhead h2{margin:0}.notice{font-size:12px;border-left:3px solid var(--orange);padding:9px 12px;background:#faf7f4;margin-bottom:12px}.offerpaper{font-family:Arial, sans-serif;color:#182330;background:#fff;padding:24px;border:1px solid #e2e6e7;border-radius:9px;max-height:65vh;overflow:auto}.offerpaper h1{font-size:29px}.offerpaper h2{font-size:18px;margin-top:22px}.offerpaper pre{white-space:pre-wrap;word-wrap:break-word;font:12px/1.55 Arial}.footer{text-align:left;color:#879197;font-size:11px;margin-top:24px}.hamb{display:none}@media(max-width:900px){.app{grid-template-columns:1fr}.side{padding:12px;gap:6px}.brand{border:0;padding:2px 8px;font-size:18px}.brand small{display:none}.nav{display:flex;gap:4px;overflow:auto}.nav button{white-space:nowrap;padding:9px}.sidefoot{display:none}.top{padding:13px 16px}.body{padding:18px 15px}.layout2{grid-template-columns:1fr}.grid3{grid-template-columns:1fr 1fr}}@media(max-width:570px){.grid,.grid3{grid-template-columns:1fr}.header{align-items:start;flex-direction:column}.card{padding:16px}.top small{display:none}.kv{grid-template-columns:1fr;gap:1px}.compacttable th:nth-child(2),.compacttable td:nth-child(2){display:none}}
-</style><style id="storysites-no-spin">input.no-spin::-webkit-outer-spin-button,input.no-spin::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}input.no-spin{-moz-appearance:textfield;appearance:textfield}</style><style id="storysites-dashboard-metrics">.metrics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:13px;margin-bottom:16px}.metrics-grid .stat{min-width:0}.metrics-grid .stat strong{line-height:1.1}.metrics-grid .stat>small{display:block;font-size:16px;font-weight:800;line-height:1.35;color:#24313d;letter-spacing:-.15px}@media(max-width:570px){.metrics-grid{grid-template-columns:1fr 1fr}}@media(max-width:390px){.metrics-grid{grid-template-columns:1fr}}</style><style id="storysites-legal-layout">.legal-terms{font:13px/1.65 Arial,Helvetica,sans-serif;color:#334052;max-width:100%;overflow-wrap:anywhere}.legal-kicker{font-weight:700;font-size:12px;letter-spacing:.065em;color:#243548;margin:0 0 9px}.legal-heading{font-weight:800;font-size:13px;line-height:1.4;margin:20px 0 6px;color:#172029}.legal-paragraph{font-size:13px;line-height:1.65;margin:0 0 12px}.offerpaper .legal-terms{border-top:1px solid #e5e8e9;padding-top:16px;margin-top:14px}.offerpaper .legal-heading{font-size:13px;margin-top:17px}.offerpaper .legal-paragraph{font-size:12.5px;line-height:1.65}@media print{.legal-terms{break-inside:auto}.legal-heading{break-after:avoid}.legal-paragraph{orphans:3;widows:3}}</style></head><body><div class="app"><aside class="side"><div class="brand">STORY<span>SITES</span>™<small>FOOVISION LLC · MANAGEMENT</small></div><nav class="nav" id="nav"></nav><div class="sidefoot">SIMPLIFIED JOURNEY · LIVE SUPABASE<br>Via storysite-entry admin API</div></aside><main class="main"><div class="top"><b>STORYSITES / CUSTOMER OPERATIONS</b><div class="row"><small>Live Supabase · storysite-entry</small><button class="button" data-cmd="backup">↓ Back up data</button></div></div><div class="body"><div class="banner"><b>Shared live Supabase data:</b> Every operator sees the same customers and journey updates within a few seconds via storysite-entry.</div><div id="app"></div><div class="footer">STORYSITES™ · One record, one next step · No duplicate status maintenance</div></div></main></div><div id="modalroot"></div><script src="/api-config.js"></script>
+</style><style id="storysites-no-spin">input.no-spin::-webkit-outer-spin-button,input.no-spin::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}input.no-spin{-moz-appearance:textfield;appearance:textfield}</style><style id="storysites-step-pills">.stepbar-track{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.stepbar button.step-pill{border:0;background:transparent;color:inherit;font:inherit;font-weight:700;padding:8px 10px;border-radius:999px;cursor:pointer}.stepbar button.step-pill.current,.stepbar span.current{background:#ffe8df;color:#9a3d24}.stepbar button.step-pill.done,.stepbar span.done{background:#e7f6ef;color:#176f53}.stepbar span.is-locked{opacity:.45}</style><style id="storysites-dashboard-metrics">.metrics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:13px;margin-bottom:16px}.metrics-grid .stat{min-width:0}.metrics-grid .stat strong{line-height:1.1}.metrics-grid .stat>small{display:block;font-size:16px;font-weight:800;line-height:1.35;color:#24313d;letter-spacing:-.15px}@media(max-width:570px){.metrics-grid{grid-template-columns:1fr 1fr}}@media(max-width:390px){.metrics-grid{grid-template-columns:1fr}}</style><style id="storysites-legal-layout">.legal-terms{font:13px/1.65 Arial,Helvetica,sans-serif;color:#334052;max-width:100%;overflow-wrap:anywhere}.legal-kicker{font-weight:700;font-size:12px;letter-spacing:.065em;color:#243548;margin:0 0 9px}.legal-heading{font-weight:800;font-size:13px;line-height:1.4;margin:20px 0 6px;color:#172029}.legal-paragraph{font-size:13px;line-height:1.65;margin:0 0 12px}.offerpaper .legal-terms{border-top:1px solid #e5e8e9;padding-top:16px;margin-top:14px}.offerpaper .legal-heading{font-size:13px;margin-top:17px}.offerpaper .legal-paragraph{font-size:12.5px;line-height:1.65}@media print{.legal-terms{break-inside:auto}.legal-heading{break-after:avoid}.legal-paragraph{orphans:3;widows:3}}</style></head><body><div class="app"><aside class="side"><div class="brand">STORY<span>SITES</span>™<small>FOOVISION LLC · MANAGEMENT</small></div><nav class="nav" id="nav"></nav><div class="sidefoot">SIMPLIFIED JOURNEY · LIVE SUPABASE<br>Via storysite-entry admin API</div></aside><main class="main"><div class="top"><b>STORYSITES / CUSTOMER OPERATIONS</b><div class="row"><small>Live Supabase · storysite-entry</small><button class="button" data-cmd="backup">↓ Back up data</button></div></div><div class="body"><div class="banner"><b>Shared live Supabase data:</b> Every operator sees the same customers and journey updates within a few seconds via storysite-entry.</div><div id="app"></div><div class="footer">STORYSITES™ · One record, one next step · No duplicate status maintenance</div></div></main></div><div id="modalroot"></div><script src="/api-config.js"></script>
 <script>
 'use strict';
 const KEY='storysites_simple_journey_v1', LEGACY='storysites_portal_demo_v1', DB='storysites_simple_attachments';
@@ -21,6 +21,10 @@ for(const i of o.inquiries){if(s.people.some(p=>p.sourceInquiryId===i.id||p.emai
 for(const q of o.projects||[]){let p=s.people.find(x=>x.name.toLowerCase()===String(q.name||'').toLowerCase());if(!p){p={id:id('C'),name:q.name||'Customer',email:'',service:q.service||'',request:'',received:'',contactedAt:now(),contactMethod:'Legacy import',notes:'',discovery:{},files:[],projects:[],imported:true};s.people.push(p)}const a=o.agreements?.[q.id]||{};let offer=a.summary?{...a.summary,version:a.summary.version||1,savedAt:a.summary.savedAt||now(),sentAt:a.summary.sentAt||null,termsVersion:a.terms?.version||'2026-11-11-v2-draft',termsText:a.terms?.text||DEFAULT_TERMS}:null;p.projects.push({id:q.id,kind:'New StorySite',service:q.service||p.service,offer,offerHistory:offer?[{...offer}]:[],accepted:a.acceptance?{...a.acceptance}:null,payment:a.payment?{...a.payment}:null,startedAt:q.status==='In Development'?now():null,reviewAt:q.status==='Customer Review'?now():null,finalApproval:a.final?{...a.final}:null,delivery:a.delivery?{...a.delivery}:null,notes:q.notes||'',events:[{at:now(),action:'Imported project',detail:'Verify imported checkpoints before relying on them'}],files:[],imported:true})}
 return s}
 let state;try{state=JSON.parse(localStorage.getItem(KEY)||'null')||migrateLegacy()}catch(e){state=migrateLegacy()};let view='home',selected=null,filter='', fileFilter='', customerFileFilter='', modalState=null, stageFocus=null, customerDateSort='desc';
+const dirtyCustomerIds=new Set();
+function markCustomerDirty(person){const cid=person&&person.customerId?String(person.customerId):'';if(cid) dirtyCustomerIds.add(cid)}
+function clearCustomerDirty(person){const cid=person&&person.customerId?String(person.customerId):'';if(cid) dirtyCustomerIds.delete(cid)}
+async function saveJourneySoon(person){if(!person||!window.StorySitesDB||!StorySitesDB.saveJourney||!person.customerId)return;markCustomerDirty(person);try{await StorySitesDB.saveJourney(person);clearCustomerDirty(person)}catch(err){console.warn('Shared journey save failed',err)}}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){alert('Browser storage is full. Export your demo data; changes may not be saved.')}}
 async function clearDeletedCustomers(){
   const n=(state.deletedCustomers||[]).length;
@@ -56,8 +60,9 @@ async function archiveCustomer(customerId){
     await apiPatchCustomerStatus(cid,'Archived');
     if(p) p.customerStatus='Archived';
     persist();
-    if(window.StorySitesDB&&StorySitesDB.saveJourney&&p) await StorySitesDB.saveJourney(p);
+    markCustomerDirty(p);
     if(window.StorySitesDB&&StorySitesDB.reload) await StorySitesDB.reload();
+    void saveJourneySoon(p);
     if(selected&&p&&selected===p.id){selected=null;view='archived'}
     else view='archived';
     render();
@@ -76,8 +81,9 @@ async function unarchiveCustomer(customerId){
     await apiPatchCustomerStatus(cid,'Active');
     if(p) p.customerStatus='Active';
     persist();
-    if(window.StorySitesDB&&StorySitesDB.saveJourney&&p) await StorySitesDB.saveJourney(p);
+    markCustomerDirty(p);
     if(window.StorySitesDB&&StorySitesDB.reload) await StorySitesDB.reload();
+    void saveJourneySoon(p);
     if(selected&&p&&selected===p.id){selected=null;view='customers'}
     else view='customers';
     render();
@@ -166,7 +172,8 @@ function renderStepbar(activeIdx, unlockedIdx){
   const max=Math.max(0,Math.min(unlockedIdx,WORKFLOW_STAGES.length-1));
   const spans=WORKFLOW_STAGES.map((t,i)=>{
     const cls=(i<focus?'done':'')+(i===focus?' current':'')+(i>max?' is-locked':'');
-    return `<span class="${cls.trim()}">${t}</span>`;
+    if(i>max) return `<span class="${cls.trim()}">${t}</span>`;
+    return `<button type="button" class="step-pill ${cls.trim()}" data-cmd="stage-goto:${i}">${t}</button>`;
   }).join('');
   return `<div class="stepbar"><button type="button" class="button stepnav" data-cmd="stage-prev" ${focus<=0?'disabled':''} aria-label="Previous stage">←</button><div class="stepbar-track">${spans}</div><button type="button" class="button stepnav" data-cmd="stage-next" ${focus>=max?'disabled':''} aria-label="Next stage">→</button></div>`;
 }
@@ -236,7 +243,10 @@ function detail(){
       `<div class="card"><h2>History</h2>${(p.events||[]).slice(0,8).map(e=>`<div class="listrow"><div><strong>${esc(e.action)}</strong><p>${short(e.at)} ${esc(e.detail)}</p></div></div>`).join('')||'<p class="muted tiny">No additional activity yet.</p>'}</div></div></div>`;
   }
   const unlocked=phaseIndexFor(s);
-  if(stageFocus==null||stageFocus>unlocked) stageFocus=unlocked;
+  const cid=p.customerId?String(p.customerId):'';
+  const holdFocus=cid&&dirtyCustomerIds.has(cid);
+  if(stageFocus==null) stageFocus=unlocked;
+  else if(stageFocus>unlocked && !holdFocus) stageFocus=unlocked;
   const focus=stageFocus;
   const viewStep=focus===unlocked?s:stageStepFor(focus,s,q);
   const phaseLabel=phase(p);
@@ -390,8 +400,10 @@ async function sendBrandedOffer(){
   q.offer.sentAt=now();q.offer.emailMessageId=result.messageId;q.offer.materialsFileSnapshot=currentOfferMaterials(p,q);
   log(p,'Branded offer sent by verified email service',`Offer v${q.offer.version} · Gmail message ID ${result.messageId}`);
   persist();
-  try{if(window.StorySitesDB&&StorySitesDB.saveJourney)await StorySitesDB.saveJourney(p)}catch(err){console.warn('Shared journey save failed',err)}
-  closeModal();render();alert('Branded proposal sent successfully and recorded in the customer history.');
+  markCustomerDirty(p);
+  closeModal();render();
+  void saveJourneySoon(p);
+  alert('Branded proposal sent successfully and recorded in the customer history.');
  }catch(err){alert('Email NOT sent or could not be verified: '+err.message+'\n\nThe customer record has not been marked sent.');if(btn){btn.disabled=false;btn.textContent='✉ Send Proposal to Customer'}}
 }
 // Import a customer-sent approval email into the matching record. This demo cannot
@@ -414,10 +426,12 @@ function importApproval(){
    total:q.offer.total
  };
  log(p,'Customer approval confirmed','Offer '+q.id+' v'+q.offer.version+' · '+money(q.offer.total));
- stageFocus=phaseIndexFor(step(p));
+ stageFocus=phaseIndexFor(step(p)); // Payment
  persist();
+ markCustomerDirty(p);
  closeModal();
  render();
+ void saveJourneySoon(p);
 }
 function checkApprovalMail(raw,p,q,sender){
  const body=String(raw||'');
@@ -501,7 +515,7 @@ if(a==='stage-prev'||a==='stage-next'||a==='stage-goto'){
   else focus=Math.max(0,Math.min(unlocked,Number(ref)||0));
   stageFocus=focus;return render();
 }
-if(a==='delete-customer')return deleteCustomer(ref);if(a==='archive-customer')return archiveCustomer(ref);if(a==='unarchive-customer')return unarchiveCustomer(ref);if(a==='clear-deleted-customers')return clearDeletedCustomers();if(a==='new-inquiry')return openNewInquiry();if(a==='review'&&ref)return reviewInquiry(ref);if(a==='contact')return contact(ref);if(a==='intro-email')return emailIntro(ref);if(a==='discovery')return discover();if(a==='edit-customer')return editCustomer();if(a==='offer')return offerForm();if(a==='preview')return preview();if(a==='send-branded-offer')return sendBrandedOffer();if(a==='offer-email')return offerEmail();if(a==='offer-download')return downloadCustomerOffer();if(a==='offer-sent'){if(!q?.offer)return alert('Save an offer draft first.');if(q.offer.sentAt){stageFocus=phaseIndexFor(step(p));return render()}if(!confirm("Mark proposal v"+q.offer.version+" as sent to "+p.name+"? This unlocks Approval and does not send email by itself."))return;q.offer.materialsFileSnapshot=currentOfferMaterials(p,q);q.offer.sentAt=now();log(p,'Personalized offer marked sent','Offer v'+q.offer.version);stageFocus=phaseIndexFor(step(p));persist();try{if(window.StorySitesDB&&StorySitesDB.saveJourney)await StorySitesDB.saveJourney(p)}catch(err){console.warn('Shared journey save failed',err)}closeModal();return render()}if(a==='accept')return agreement();if(a==='import-approval')return importApproval();if(a==='payment')return paymentForm();if(a==='start'){if(!q?.accepted||!q.payment?.verified||Number(q.payment.amount)<Number(q.offer.total))return alert('Verified approval and full payment are required before starting.');if(!confirm('Start work on this paid and approved project?'))return;q.startedAt=now();log(p,'Development started');persist();try{if(window.StorySitesDB&&StorySitesDB.saveJourney)await StorySitesDB.saveJourney(p)}catch(err){console.warn('Shared journey save failed',err)}return render()}if(a==='review'){if(!q?.startedAt)return alert('Start Build first.');q.reviewAt=now();log(p,'Preview sent for customer review');persist();try{if(window.StorySitesDB&&StorySitesDB.saveJourney)await StorySitesDB.saveJourney(p)}catch(err){console.warn('Shared journey save failed',err)}return render()}if(a==='final')return finalForm();if(a==='delivery')return deliveryForm();if(a==='file-upload')return fileModal();if(a==='file-view')return serveFile(ref,true);if(a==='file-download')return serveFile(ref,false);if(a==='terms-view')return modal('Current StorySites Service Terms',`${formattedTerms(state.terms.at(-1).body)}`,true);if(a==='terms-new')return termsForm();if(a==='project-export'){if(!q)return alert('No project yet');return htmlDownload(reportHtml(p,q),`StorySites_${q.id}_Project_Record.html`)}if(a==='backup')return backup();if(a==='restore')return document.getElementById('restore-file')?.click();if(a==='modification'){if(!q?.delivery)return alert('Only completed projects can start a separate modification');let n={id:id('P'),projectNumber:0,kind:'Modification',service:normalizeService(q.service||p.service),offer:null,offerHistory:[],accepted:null,payment:null,startedAt:null,reviewAt:null,finalApproval:null,delivery:null,notes:'Modification to '+q.id,events:[],files:[]};p.projects.unshift(n);log(p,'New modification request','Linked to '+q.id);persist();try{if(window.StorySitesDB&&StorySitesDB.saveJourney)await StorySitesDB.saveJourney(p)}catch(err){console.warn('Shared journey save failed',err)}return render()}}
+if(a==='delete-customer')return deleteCustomer(ref);if(a==='archive-customer')return archiveCustomer(ref);if(a==='unarchive-customer')return unarchiveCustomer(ref);if(a==='clear-deleted-customers')return clearDeletedCustomers();if(a==='new-inquiry')return openNewInquiry();if(a==='review'&&ref)return reviewInquiry(ref);if(a==='contact')return contact(ref);if(a==='intro-email')return emailIntro(ref);if(a==='discovery')return discover();if(a==='edit-customer')return editCustomer();if(a==='offer')return offerForm();if(a==='preview')return preview();if(a==='send-branded-offer')return sendBrandedOffer();if(a==='offer-email')return offerEmail();if(a==='offer-download')return downloadCustomerOffer();if(a==='offer-sent'){if(!q?.offer)return alert('Save an offer draft first.');if(q.offer.sentAt){stageFocus=phaseIndexFor(step(p));return render()}if(!confirm("Mark proposal v"+q.offer.version+" as sent to "+p.name+"? This unlocks Approval and does not send email by itself."))return;q.offer.materialsFileSnapshot=currentOfferMaterials(p,q);q.offer.sentAt=now();log(p,'Personalized offer marked sent','Offer v'+q.offer.version);stageFocus=phaseIndexFor(step(p));persist();markCustomerDirty(p);closeModal();render();void saveJourneySoon(p);return}if(a==='accept')return agreement();if(a==='import-approval')return importApproval();if(a==='payment')return paymentForm();if(a==='start'){if(!q?.accepted||!q.payment?.verified||Number(q.payment.amount)<Number(q.offer.total))return alert('Verified approval and full payment are required before starting.');if(!confirm('Start work on this paid and approved project?'))return;q.startedAt=now();log(p,'Development started');persist();markCustomerDirty(p);render();void saveJourneySoon(p);return}if(a==='review'){if(!q?.startedAt)return alert('Start Build first.');q.reviewAt=now();log(p,'Preview sent for customer review');persist();markCustomerDirty(p);render();void saveJourneySoon(p);return}if(a==='final')return finalForm();if(a==='delivery')return deliveryForm();if(a==='file-upload')return fileModal();if(a==='file-view')return serveFile(ref,true);if(a==='file-download')return serveFile(ref,false);if(a==='terms-view')return modal('Current StorySites Service Terms',`${formattedTerms(state.terms.at(-1).body)}`,true);if(a==='terms-new')return termsForm();if(a==='project-export'){if(!q)return alert('No project yet');return htmlDownload(reportHtml(p,q),`StorySites_${q.id}_Project_Record.html`)}if(a==='backup')return backup();if(a==='restore')return document.getElementById('restore-file')?.click();if(a==='modification'){if(!q?.delivery)return alert('Only completed projects can start a separate modification');let n={id:id('P'),projectNumber:0,kind:'Modification',service:normalizeService(q.service||p.service),offer:null,offerHistory:[],accepted:null,payment:null,startedAt:null,reviewAt:null,finalApproval:null,delivery:null,notes:'Modification to '+q.id,events:[],files:[]};p.projects.unshift(n);log(p,'New modification request','Linked to '+q.id);persist();markCustomerDirty(p);render();void saveJourneySoon(p);return}}
 document.addEventListener('click',e=>{let v=e.target.closest('[data-view]');if(v){view=v.dataset.view;selected=null;filter='';stageFocus=null;render();window.scrollTo(0,0);return}let o=e.target.closest('[data-open]');if(o){selected=o.dataset.open;view='detail';filter='';stageFocus=null;render();window.scrollTo(0,0);return}let c=e.target.closest('[data-cmd]');if(c)run(c.dataset.cmd)});
 document.addEventListener('change',e=>{if(e.target.id==='offer-service'){const form=e.target.closest('#offer-form');const price=form&&form.querySelector('[name=price]');if(price)price.value=String(basePriceForService(e.target.value));return}if(e.target.id==='customer-date-sort'){customerDateSort=e.target.value==='asc'?'asc':'desc';if(view==='customers')render();return}});
 document.addEventListener('input',e=>{if(e.target.id==='search'){filter=e.target.value;if(view==='deleted'){const arr=(state.deletedCustomers||[]).filter(c=>(c.name+' '+c.email+' '+c.service).toLowerCase().includes(filter.toLowerCase()));const el=document.getElementById('deletedrows');if(el)el.innerHTML=arr.length?arr.map(c=>`<div class="listrow"><div><strong>${esc(c.name)}</strong><p>${esc(c.email)} · ${esc(c.service||'—')}</p></div><span class="pill pending">Deleted</span></div>`).join(''):'<div class="empty">No deleted customers yet.</div>';return}let arr=state.people.filter(p=>{
@@ -523,7 +537,7 @@ document.addEventListener('submit',async e=>{let form=e.target;if(!form.id)retur
  q.accepted={at:now(),method:'Imported customer approval email (manually verified)',evidence:info.raw,sender:info.actualSender,approvedBy:info.name,version:q.offer.version,termsVersion:q.offer.termsVersion,total:q.offer.total};
  log(p,'Customer approval email imported','Offer '+q.id+' v'+q.offer.version+' · '+money(q.offer.total)+' · sender '+info.actualSender);
  break;
- }case 'accept-form':if(!q?.offer?.sentAt)return alert('Mark offer as Sent before recording acceptance');q.accepted={at:now(),method:v.method,evidence:v.evidence,version:q.offer.version,termsVersion:q.offer.termsVersion,total:q.offer.total};log(p,'Customer acceptance recorded','Offer v'+q.offer.version);break;case 'payment-form':{let amount=Number(v.amount);if(Math.abs(amount-Number(q.offer.total))>.001)return alert('Payment must equal the full approved amount of '+money(q.offer.total));q.payment={at:now(),reference:v.reference,provider:v.provider,amount,verified:true};log(p,'Full payment verified',money(amount)+' · '+v.reference);break}case 'final-form':if(!q?.reviewAt)return alert('Send for Customer Review first');q.finalApproval={at:now(),evidence:v.evidence};log(p,'Final publication approval recorded');break;case 'delivery-form':if(!q?.finalApproval)return alert('Final approval is required first');if(!v.url.trim()&&!v.note.trim())return alert('Enter a live URL or a handoff reference');q.delivery={at:now(),url:v.url.trim(),note:v.note.trim()};log(p,'Project delivered and closed',v.url||v.note);break;case 'terms-form':if(state.terms.some(t=>t.version===v.version))return alert('This terms version already exists');if(!confirm('Publish this as the new master terms for FUTURE offers only?'))return;state.terms.push({id:id('T'),version:v.version,body:normalizeTermsText(v.body),created:now()});log(null,'Standard terms version created',v.version);break;case 'file-form':{if(!p?.contactedAt)return alert('First confirm outreach before uploading customer files.');let f=form.querySelector('[name=file]').files[0];if(!f)return alert('Select a file');if(f.size>15*1024*1024)return alert('For this demo, keep files under 15 MB. Production storage will have a separate policy.');let old=findFile(v.replace)?.f;if(old)old.current=false;let entry={id:id('F'),name:f.name,type:f.type,category:v.category,added:now(),version:old?Number(old.version||1)+1:1,current:true,replaces:v.replace||null,size:f.size};try{await filePut({id:entry.id,blob:f});(v.area==='project'&&q?q.files:p.files).unshift(entry);log(p,'File uploaded',entry.name+' v'+entry.version)}catch(err){if(old)old.current=true;alert('File could not be stored in this browser: '+err.message);return}break}default:return}persist();try{let saveTarget=null;if(form.id==='contact-form'){saveTarget=state.people.find(z=>String(z.id)===String(selected))||null}else if(form.id!=='inquiry-form'&&form.id!=='terms-form'){saveTarget=person()}if(window.StorySitesDB&&StorySitesDB.saveJourney&&saveTarget&&saveTarget.customerId)await StorySitesDB.saveJourney(saveTarget)}catch(err){console.warn('Shared journey save failed',err)}closeModal();render()});
+ }case 'accept-form':if(!q?.offer?.sentAt)return alert('Mark offer as Sent before recording acceptance');q.accepted={at:now(),method:v.method,evidence:v.evidence,version:q.offer.version,termsVersion:q.offer.termsVersion,total:q.offer.total};log(p,'Customer acceptance recorded','Offer v'+q.offer.version);break;case 'payment-form':{let amount=Number(v.amount);if(Math.abs(amount-Number(q.offer.total))>.001)return alert('Payment must equal the full approved amount of '+money(q.offer.total));q.payment={at:now(),reference:v.reference,provider:v.provider,amount,verified:true};log(p,'Full payment verified',money(amount)+' · '+v.reference);break}case 'final-form':if(!q?.reviewAt)return alert('Send for Customer Review first');q.finalApproval={at:now(),evidence:v.evidence};log(p,'Final publication approval recorded');break;case 'delivery-form':if(!q?.finalApproval)return alert('Final approval is required first');if(!v.url.trim()&&!v.note.trim())return alert('Enter a live URL or a handoff reference');q.delivery={at:now(),url:v.url.trim(),note:v.note.trim()};log(p,'Project delivered and closed',v.url||v.note);break;case 'terms-form':if(state.terms.some(t=>t.version===v.version))return alert('This terms version already exists');if(!confirm('Publish this as the new master terms for FUTURE offers only?'))return;state.terms.push({id:id('T'),version:v.version,body:normalizeTermsText(v.body),created:now()});log(null,'Standard terms version created',v.version);break;case 'file-form':{if(!p?.contactedAt)return alert('First confirm outreach before uploading customer files.');let f=form.querySelector('[name=file]').files[0];if(!f)return alert('Select a file');if(f.size>15*1024*1024)return alert('For this demo, keep files under 15 MB. Production storage will have a separate policy.');let old=findFile(v.replace)?.f;if(old)old.current=false;let entry={id:id('F'),name:f.name,type:f.type,category:v.category,added:now(),version:old?Number(old.version||1)+1:1,current:true,replaces:v.replace||null,size:f.size};try{await filePut({id:entry.id,blob:f});(v.area==='project'&&q?q.files:p.files).unshift(entry);log(p,'File uploaded',entry.name+' v'+entry.version)}catch(err){if(old)old.current=true;alert('File could not be stored in this browser: '+err.message);return}break}default:return}persist();let saveTarget=null;if(form.id==='contact-form'){saveTarget=state.people.find(z=>String(z.id)===String(selected))||null}else if(form.id!=='inquiry-form'&&form.id!=='terms-form'){saveTarget=person()}if(saveTarget&&saveTarget.customerId){markCustomerDirty(saveTarget);if(form.id==='accept-form'||form.id==='approval-import-form'||form.id==='payment-form'||form.id==='offer-form'||form.id==='discovery-form'||form.id==='final-form'||form.id==='delivery-form'||form.id==='customer-form'){stageFocus=phaseIndexFor(step(saveTarget))}}closeModal();render();if(saveTarget)void saveJourneySoon(saveTarget);});
 document.addEventListener('change',async e=>{if(e.target.id==='restore-file'){let f=e.target.files?.[0];if(!f)return;try{let obj=JSON.parse(await f.text());if(obj.format!=='StorySites-Simple-v1'||!obj.records?.people?.length&&!Array.isArray(obj.records?.people))throw new Error('Not a valid simple-journal backup');if(!confirm('Replace current simplified demo records with this backup? Uploaded file binaries are not included.'))return;state=obj.records;persist();view='home';selected=null;render()}catch(err){alert('Unable to import: '+err.message)}}});
 
 
@@ -622,8 +636,8 @@ document.addEventListener('change',async e=>{if(e.target.id==='restore-file'){le
   }
 
   function mergeLocalJourney(serverPeople, previousPeople){
-    // Shared portal_state in Supabase wins. If a customer has no shared journey yet,
-    // keep this browser's local journey long enough to publish it once.
+    // Shared portal_state wins, but never wipe in-flight local progress
+    // (e.g. approval just confirmed, saveJourney still running).
     const byId=new Map((previousPeople||[]).map(p=>[String(p.id),p]));
     const byEmail=new Map((previousPeople||[]).filter(p=>p.email).map(p=>[String(p.email).toLowerCase(),p]));
     const byCustomer=new Map((previousPeople||[]).filter(p=>p.customerId).map(p=>[String(p.customerId),p]));
@@ -632,9 +646,28 @@ document.addEventListener('change',async e=>{if(e.target.id==='restore-file'){le
       if(p&&p.discovery&&Object.values(p.discovery).some(v=>v!=null&&String(v).trim()!=='')) return true;
       return (p&&p.projects||[]).some(q=>q&&(q.offer||q.accepted||q.payment||q.startedAt||q.reviewAt||q.finalApproval||q.delivery||q.source==='portal'));
     }
+    function preferLocalJourney(prev, server){
+      if(!prev) return false;
+      const cid=String(prev.customerId||'');
+      if(cid&&dirtyCustomerIds.has(cid)) return true;
+      try{ return step(prev)>step(server); }catch(err){ return false; }
+    }
+    function takeLocalJourney(server, prev){
+      return {
+        ...server,
+        contactMethod:prev.contactMethod||server.contactMethod||'',
+        notes:server.notes||prev.notes||'',
+        discovery:Object.keys(prev.discovery||{}).length?prev.discovery:(server.discovery||{}),
+        discoveryReviewedAt:prev.discoveryReviewedAt||server.discoveryReviewedAt,
+        files:(prev.files&&prev.files.length)?prev.files:(server.files||[]),
+        events:(prev.events&&prev.events.length)?prev.events:(server.events||[]),
+        projects:(prev.projects&&prev.projects.length)?prev.projects.map(projectSnapshot):(server.projects||[]),
+      };
+    }
     return serverPeople.map(p=>{
       const prev=byCustomer.get(String(p.customerId||''))||byId.get(String(p.id))||byEmail.get(String(p.email||'').toLowerCase());
       if(!prev) return p;
+      if(preferLocalJourney(prev, p)) return takeLocalJourney(p, prev);
       if(hasSharedJourney(p)){
         const files=(p.files&&p.files.length)?p.files:(prev.files||[]);
         const projects=(p.projects||[]).map(q=>{
@@ -644,48 +677,7 @@ document.addEventListener('change',async e=>{if(e.target.id==='restore-file'){le
         });
         return {...p, files, projects};
       }
-      return {
-        ...p,
-        contactMethod:p.contactMethod||prev.contactMethod||'',
-        notes:p.notes||prev.notes||'',
-        discovery:Object.keys(prev.discovery||{}).length?prev.discovery:(p.discovery||{}),
-        discoveryReviewedAt:prev.discoveryReviewedAt||p.discoveryReviewedAt,
-        files:(prev.files&&prev.files.length)?prev.files:(p.files||[]),
-        events:(function(){
-          if(!p.contactedAt) return [];
-          const raw=(prev.events&&prev.events.length)?prev.events:(p.events||[]);
-          return raw.filter(e=>{
-            const action=String(e&&e.action||'');
-            const detail=String(e&&e.detail||'');
-            if(action==='Inquiry received'&&(/Loaded from database/i.test(detail)||/Manual entry/i.test(detail))) return false;
-            return true;
-          });
-        })(),
-        projects:(function(){
-          if(hasSharedJourney(prev)) return (prev.projects||[]).map(projectSnapshot);
-          const serverProjects=p.projects||[];
-          if(!(prev.projects||[]).length) return serverProjects;
-          if(!serverProjects.length) return (prev.projects||[]).map(projectSnapshot);
-          return serverProjects.map(q=>{
-            const pq=(prev.projects||[]).find(x=>String(x.id)===String(q.id));
-            if(!pq) return q;
-            return {
-              ...q,
-              offer:pq.offer||q.offer,
-              offerHistory:(pq.offerHistory&&pq.offerHistory.length)?pq.offerHistory:(q.offerHistory||[]),
-              accepted:pq.accepted||q.accepted,
-              payment:pq.payment||q.payment,
-              startedAt:pq.startedAt||q.startedAt,
-              reviewAt:pq.reviewAt||q.reviewAt,
-              finalApproval:pq.finalApproval||q.finalApproval,
-              delivery:pq.delivery||q.delivery,
-              notes:pq.notes||q.notes||'',
-              events:(pq.events&&pq.events.length)?pq.events:(q.events||[]),
-              files:(pq.files&&pq.files.length)?pq.files:(q.files||[]),
-            };
-          });
-        })(),
-      };
+      return takeLocalJourney(p, prev);
     });
   }
   function peopleFromAdmin(payload){
@@ -886,10 +878,11 @@ document.addEventListener('change',async e=>{if(e.target.id==='restore-file'){le
     }
     for(const p of state.people||[]){
       if(!p.customerId) continue;
-      if(!hasSharedJourney(p)) continue;
+      if(!hasSharedJourney(p) && !dirtyCustomerIds.has(String(p.customerId))) continue;
       const server=serverByCustomer.get(String(p.customerId));
-      if(server&&hasSharedJourney(server)) continue; // already shared
-      try{ await StorySitesDB.saveJourney(p); }catch(err){ console.warn('Initial shared journey publish failed', err); }
+      const localAhead=!server || (step(p)>step(server)) || dirtyCustomerIds.has(String(p.customerId));
+      if(server&&hasSharedJourney(server)&&!localAhead) continue;
+      try{ await StorySitesDB.saveJourney(p); clearCustomerDirty(p); }catch(err){ console.warn('Initial shared journey publish failed', err); }
     }
   }
   window.StorySitesDB={
