@@ -113,6 +113,7 @@ export function customerToPortal(row) {
     service: row.service_type,
     status: toPortalCustomerStatus(row.status),
     notes: row.notes || "",
+    portal_state: row.portal_state || null,
     inquiry_id: row.inquiry_id != null ? String(row.inquiry_id) : null,
     date: (row.created_at || "").toString().slice(0, 10),
   };
@@ -138,6 +139,9 @@ export function customerFromPortalBody(body = {}) {
   };
   if (body.inquiry_id != null && body.inquiry_id !== "") {
     row.inquiry_id = Number(body.inquiry_id);
+  }
+  if (body.portal_state != null) {
+    row.portal_state = body.portal_state;
   }
   return row;
 }

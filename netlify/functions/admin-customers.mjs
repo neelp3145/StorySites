@@ -99,6 +99,9 @@ export async function handler(event) {
       }
       if (body.status != null) patch.status = toDbCustomerStatus(body.status);
       if (body.notes != null) patch.notes = String(body.notes);
+      if (Object.prototype.hasOwnProperty.call(body, "portal_state")) {
+        patch.portal_state = body.portal_state;
+      }
 
       const { data, error } = await supabase
         .from("customers")
