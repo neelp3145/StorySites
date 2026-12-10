@@ -26,7 +26,7 @@ Supabase Postgres  (inquiries table)
 | Path | Role |
 | --- | --- |
 | [`site/`](site/) | Production marketing frontend (Netlify publish directory) |
-| [`test-site/`](test-site/) | Mock replica of the live site for API + Supabase testing |
+| *[test-site removed]* | Use `site/` with `npm run test:dev` for local form + functions testing |
 | [`portal/`](portal/) | Management dashboard — **Inquiries** tab reads live Supabase rows |
 | [`netlify/functions/`](netlify/functions/) | Public inquiry API + admin inquiries API |
 | [`supabase/migrations/`](supabase/migrations/) | `inquiries` schema + RLS / status migrations |

@@ -35,17 +35,21 @@ npx netlify deploy --prod --dir=site --functions=netlify/functions
 
 After deploy, submit the contact form on `/#contact`. Rows appear in Supabase → Table Editor → `inquiries`.
 
-## Netlify Drop frontend (current production HTML)
+## Production frontend (Git-linked)
 
-The live marketing page may be the Drop build that posts
-`application/x-www-form-urlencoded` to `/` (Netlify Forms), not JSON to
-`/api/inquiries`. That path is wired by the event function
-`netlify/functions/submission-created.mjs`:
+`site/index.html` is the marketing frontend for **storysite-entry**.
+Netlify must use:
 
-1. Visitor submits `#contact` → Netlify Forms accepts the POST
-2. Netlify invokes `submission-created`
-3. Function inserts into Supabase `inquiries` and runs intake sync
-4. Management portal loads the row via `/api/admin/inquiries`
+- **Base directory:** *(repo root — leave blank)*
+- **Publish directory:** `site`
+- **Functions directory:** `netlify/functions`
 
-Do not remove `submission-created` while the Drop form posts to `/`.
+The contact form posts `application/x-www-form-urlencoded` to `/` (Netlify Forms).
+`netlify/functions/submission-created.mjs` writes the inquiry to Supabase and runs intake sync; the portal reads it via `/api/admin/inquiries`.
+
+Do not remove `submission-created` while the form posts to `/`.
 Keep `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` on **storysite-entry**.
+
+If Netlify still shows an older page after connecting GitHub, clear any
+**Netlify Drop** / locked deploy, confirm Publish directory is `site` (not
+repo root), then trigger **Clear cache and deploy site**.

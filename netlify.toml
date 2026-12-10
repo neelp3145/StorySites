@@ -14,7 +14,7 @@
 # Local management portal: npm run portal:dev
 [dev]
   framework = "#static"
-  publish = "test-site"
+  publish = "site"
 
 [functions]
   node_bundler = "esbuild"
