@@ -25,28 +25,22 @@ Supabase Postgres  (inquiries table)
 
 | Path | Role |
 | --- | --- |
-| [`site/`](site/) | Contact route → [storysite-entry `#contact`](https://storysite-entry.netlify.app/#contact) + Stripe pay pages (not a Drop HTML copy) |
+| [`site/`](site/) | Production marketing frontend (Netlify publish directory) |
+| *[test-site removed]* | Use `site/` with `npm run test:dev` for local form + functions testing |
 | [`portal/`](portal/) | Management dashboard — **Inquiries** tab reads live Supabase rows |
 | [`netlify/functions/`](netlify/functions/) | Public inquiry API + admin inquiries API |
 | [`supabase/migrations/`](supabase/migrations/) | `inquiries` schema + RLS / status migrations |
 | [`netlify.toml`](netlify.toml) | Publish/functions config and API redirects |
 
-## Contact form (live)
-
-Use the Drop-hosted form — do not vendor that HTML into GitHub:
-
-https://storysite-entry.netlify.app/#contact
-
-## Local API / portal testing
+## Local testing (mock frontend → Supabase)
 
 ```bash
-cp .env.netlify.example .env   # set SUPABASE_URL + keys
+cp .env.netlify.example .env   # set SUPABASE_URL + SUPABASE_ANON_KEY
 npm install
-npm run portal:dev
+npm run test:dev
 ```
 
-Open http://127.0.0.1:8890 for the management UI. Submit inquiries on the live
-`#contact` form (or `POST /api/inquiries`) and confirm rows in Supabase.
+Open http://127.0.0.1:8888 — labeled **TEST REPLICA**. Use **Fill test data**, submit `#contact`, then confirm the row in Supabase. Details: [`test-site/README.md`](test-site/README.md).
 
 ## Management portal (live Inquiries)
 
@@ -92,12 +86,9 @@ Invoices can be paid through [Stripe Checkout](https://docs.stripe.com/payments/
    - `SUPABASE_URL` = `https://mvlmryudxtoqimaktayh.supabase.co`
    - `SUPABASE_ANON_KEY` = your project’s anon public key  
    (see [`.env.netlify.example`](.env.netlify.example))
-3. On **storysite-entry**, keep the **Netlify Drop** marketing HTML. Link this
-   GitHub repo for **functions** (`netlify/functions`); do not replace Drop with
-   a copied `site/index.html`. `site/` only routes to `#contact` and hosts
-   `site/pay/*`.
-4. Deploy functions, submit a test request at
-   https://storysite-entry.netlify.app/#contact, and confirm a row in Supabase →
-   Table Editor → `inquiries`.
+3. Connect Netlify to this GitHub repo with:
+   - **Publish directory:** `site`
+   - **Functions directory:** `netlify/functions`
+4. Deploy, submit a test request at `/#contact`, and confirm a row in Supabase → Table Editor → `inquiries`.
 
 More detail: [`docs/netlify-frontend.md`](docs/netlify-frontend.md).

@@ -19,13 +19,6 @@
 [functions]
   node_bundler = "esbuild"
 
-# Convenience path → live Drop contact form (hash kept via site/index.html JS).
-[[redirects]]
-  from = "/contact"
-  to = "/index.html"
-  status = 200
-  force = true
-
 [[redirects]]
   from = "/api/inquiries"
   to = "/.netlify/functions/inquiries"
