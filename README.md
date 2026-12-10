@@ -6,48 +6,41 @@ This repository is the **Netlify-hosted** site and inquiry backend. Submissions 
 
 ## What it does
 
-1. **Landing page** — Netlify Drop at [storysite-entry.netlify.app](https://storysite-entry.netlify.app) (not stored in this repo). Contact form: [`/#contact`](https://storysite-entry.netlify.app/#contact).
-2. **Inquiry intake** — Drop form → Netlify Forms → `submission-created` → Supabase → management portal. `POST /api/inquiries` remains for JSON clients.
+1. **Landing page** — static marketing site (live at [storysite-entry.netlify.app](https://storysite-entry.netlify.app)) with a contact form at `#contact`.
+2. **Inquiry intake** — the Drop frontend posts to Netlify Forms (`/`); `submission-created` writes Supabase. `POST /api/inquiries` remains for JSON clients.
 3. **Database** — rows land in a Supabase Postgres `inquiries` table for follow-up.
 
 ## Architecture
 
 ```
-Drop frontend  (#contact form)
+Browser (storysite-entry.netlify.app)
         │
-        │  Netlify Forms POST /
+        │  POST /api/inquiries  (JSON)
         ▼
-submission-created  (netlify/functions)
-        │
-        ▼
-Supabase Postgres  (inquiries + intake)
+Netlify Function  (netlify/functions/inquiries.mjs)
         │
         ▼
-Management portal  (portal-experiment → /api/admin/*)
+Supabase Postgres  (inquiries table)
 ```
 
 | Path | Role |
 | --- | --- |
-| *Netlify Drop* | Production marketing HTML (keep as-is; do not copy into GitHub) |
-| [`site/`](site/) | Stub + Stripe `pay/` pages only — not a Drop HTML mirror |
-| [`portal/`](portal/) | Management dashboard — reads live Supabase via storysite-entry |
-| [`netlify/functions/`](netlify/functions/) | Forms hook, inquiry API, admin APIs |
+| [`site/`](site/) | Production marketing frontend (Netlify publish directory) |
+| *[test-site removed]* | Use `site/` with `npm run test:dev` for local form + functions testing |
+| [`portal/`](portal/) | Management dashboard — **Inquiries** tab reads live Supabase rows |
+| [`netlify/functions/`](netlify/functions/) | Public inquiry API + admin inquiries API |
 | [`supabase/migrations/`](supabase/migrations/) | `inquiries` schema + RLS / status migrations |
 | [`netlify.toml`](netlify.toml) | Publish/functions config and API redirects |
 
-## Contact form → portal
-
-Submit at https://storysite-entry.netlify.app/#contact. Backend route (no Drop HTML changes): Forms → [`submission-created`](netlify/functions/submission-created.mjs) → Supabase → https://portal-experiment.netlify.app/
-
-## Local portal testing
+## Local testing (mock frontend → Supabase)
 
 ```bash
-cp .env.netlify.example .env   # set SUPABASE_URL + keys
+cp .env.netlify.example .env   # set SUPABASE_URL + SUPABASE_ANON_KEY
 npm install
-npm run portal:dev
+npm run test:dev
 ```
 
-Open http://127.0.0.1:8890. Use the live `#contact` form (or `POST /api/inquiries`) so rows appear in Supabase.
+Open http://127.0.0.1:8888 — labeled **TEST REPLICA**. Use **Fill test data**, submit `#contact`, then confirm the row in Supabase. Details: [`test-site/README.md`](test-site/README.md).
 
 ## Management portal (live Inquiries)
 
@@ -93,11 +86,9 @@ Invoices can be paid through [Stripe Checkout](https://docs.stripe.com/payments/
    - `SUPABASE_URL` = `https://mvlmryudxtoqimaktayh.supabase.co`
    - `SUPABASE_ANON_KEY` = your project’s anon public key  
    (see [`.env.netlify.example`](.env.netlify.example))
-3. Keep the **Netlify Drop** marketing frontend on storysite-entry. Link this
-   GitHub repo for **functions** (`netlify/functions`); do not replace Drop with
-   a copied marketing page from GitHub.
-4. Redeploy functions so `submission-created` is live, submit a test at
-   https://storysite-entry.netlify.app/#contact, then confirm the row in
-   Supabase and in the management portal **New inquiries**.
+3. Connect Netlify to this GitHub repo with:
+   - **Publish directory:** `site`
+   - **Functions directory:** `netlify/functions`
+4. Deploy, submit a test request at `/#contact`, and confirm a row in Supabase → Table Editor → `inquiries`.
 
 More detail: [`docs/netlify-frontend.md`](docs/netlify-frontend.md).
