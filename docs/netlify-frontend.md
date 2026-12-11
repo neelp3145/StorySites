@@ -33,23 +33,30 @@ From the repo root (`site/` is the publish directory — do not put secrets or e
 npx netlify deploy --prod --dir=site --functions=netlify/functions
 ```
 
-After deploy, submit the contact form on `/#contact`. Rows appear in Supabase → Table Editor → `inquiries`.
+## Stable contact route (Function — preferred)
 
-## Production frontend (Git-linked)
+Use **`/contact`** for a contact form that does **not** depend on Drop HTML:
 
-`site/index.html` is the marketing frontend for **storysite-entry**.
-Netlify must use:
+- URL: https://storysite-entry.netlify.app/contact
+- Served by `netlify/functions/contact-form.mjs` (rewrite in `netlify.toml`)
+- Submits JSON to `POST /api/inquiries` → Supabase → management portal
 
-- **Base directory:** *(repo root — leave blank)*
-- **Publish directory:** `site`
-- **Functions directory:** `netlify/functions`
+Redeploy **functions** after pulling this change. The Drop marketing page can
+change freely; `/contact` stays available.
 
-The contact form posts `application/x-www-form-urlencoded` to `/` (Netlify Forms).
-`netlify/functions/submission-created.mjs` writes the inquiry to Supabase and runs intake sync; the portal reads it via `/api/admin/inquiries`.
+## Drop `#contact` form (optional parallel path)
 
-Do not remove `submission-created` while the form posts to `/`.
+If the Drop page still has a Netlify Form at `/#contact`, keep
+`submission-created.mjs` so those posts also land in Supabase.
+
+Do not remove `submission-created` while the Drop form posts to `/`.
 Keep `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` on **storysite-entry**.
 
-If Netlify still shows an older page after connecting GitHub, clear any
-**Netlify Drop** / locked deploy, confirm Publish directory is `site` (not
-repo root), then trigger **Clear cache and deploy site**.
+## Publish settings
+
+- **Base directory:** *(repo root — leave blank)*
+- **Publish directory:** `site` (pay pages / optional static assets)
+- **Functions directory:** `netlify/functions`
+
+Prefer keeping Drop as the marketing homepage. Avoid replacing Drop with a
+full vendored copy of the marketing HTML in Git.

@@ -6,8 +6,8 @@ This repository is the **Netlify-hosted** site and inquiry backend. Submissions 
 
 ## What it does
 
-1. **Landing page** — static marketing site (live at [storysite-entry.netlify.app](https://storysite-entry.netlify.app)) with a contact form at `#contact`.
-2. **Inquiry intake** — the Drop frontend posts to Netlify Forms (`/`); `submission-created` writes Supabase. `POST /api/inquiries` remains for JSON clients.
+1. **Landing page** — Drop marketing site at [storysite-entry.netlify.app](https://storysite-entry.netlify.app) (can change independently).
+2. **Contact route** — stable Function form at [`/contact`](https://storysite-entry.netlify.app/contact) → `POST /api/inquiries` → Supabase → management portal. Drop `#contact` + `submission-created` remains as an optional parallel path.
 3. **Database** — rows land in a Supabase Postgres `inquiries` table for follow-up.
 
 ## Architecture
