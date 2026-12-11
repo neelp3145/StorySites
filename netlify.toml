@@ -19,6 +19,19 @@
 [functions]
   node_bundler = "esbuild"
 
+# Option 2: Function-backed contact form (independent of Drop HTML).
+[[redirects]]
+  from = "/contact"
+  to = "/.netlify/functions/contact-form"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/contact/"
+  to = "/.netlify/functions/contact-form"
+  status = 200
+  force = true
+
 [[redirects]]
   from = "/api/inquiries"
   to = "/.netlify/functions/inquiries"

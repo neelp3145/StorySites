@@ -6,29 +6,29 @@ This repository is the **Netlify-hosted** site and inquiry backend. Submissions 
 
 ## What it does
 
-1. **Landing page** — static marketing site (live at [storysite-entry.netlify.app](https://storysite-entry.netlify.app)) with a contact form at `#contact`.
-2. **Inquiry intake** — the Drop frontend posts to Netlify Forms (`/`); `submission-created` writes Supabase. `POST /api/inquiries` remains for JSON clients.
+1. **Landing page** — Netlify Drop at [storysite-entry.netlify.app](https://storysite-entry.netlify.app) (not stored in GitHub).
+2. **Contact route (option 2)** — Function form at [`/contact`](https://storysite-entry.netlify.app/contact) → `POST /api/inquiries` → Supabase → management portal.
 3. **Database** — rows land in a Supabase Postgres `inquiries` table for follow-up.
 
 ## Architecture
 
 ```
-Browser (storysite-entry.netlify.app)
-        │
-        │  POST /api/inquiries  (JSON)
-        ▼
-Netlify Function  (netlify/functions/inquiries.mjs)
-        │
-        ▼
-Supabase Postgres  (inquiries table)
+Drop marketing site (/)          Function form (/contact)
+                                        │
+                                        │  POST /api/inquiries
+                                        ▼
+                              inquiries Function → Supabase
+                                        │
+                                        ▼
+                              Management portal (New inquiries)
 ```
 
 | Path | Role |
 | --- | --- |
-| [`site/`](site/) | Production marketing frontend (Netlify publish directory) |
-| *[test-site removed]* | Use `site/` with `npm run test:dev` for local form + functions testing |
-| [`portal/`](portal/) | Management dashboard — **Inquiries** tab reads live Supabase rows |
-| [`netlify/functions/`](netlify/functions/) | Public inquiry API + admin inquiries API |
+| *Netlify Drop* | Production marketing HTML (keep as-is; do not copy into GitHub) |
+| [`site/`](site/) | Stub + Stripe `pay/` only — not a Drop HTML mirror |
+| [`portal/`](portal/) | Management dashboard — live Supabase via storysite-entry APIs |
+| [`netlify/functions/`](netlify/functions/) | `/contact` form, inquiry API, admin APIs, Forms hook |
 | [`supabase/migrations/`](supabase/migrations/) | `inquiries` schema + RLS / status migrations |
 | [`netlify.toml`](netlify.toml) | Publish/functions config and API redirects |
 
@@ -86,9 +86,10 @@ Invoices can be paid through [Stripe Checkout](https://docs.stripe.com/payments/
    - `SUPABASE_URL` = `https://mvlmryudxtoqimaktayh.supabase.co`
    - `SUPABASE_ANON_KEY` = your project’s anon public key  
    (see [`.env.netlify.example`](.env.netlify.example))
-3. Connect Netlify to this GitHub repo with:
-   - **Publish directory:** `site`
-   - **Functions directory:** `netlify/functions`
-4. Deploy, submit a test request at `/#contact`, and confirm a row in Supabase → Table Editor → `inquiries`.
+3. Link GitHub with publish directory `site` and functions `netlify/functions`.
+   Keep Drop as the marketing homepage when possible; do not vendor Drop HTML
+   into GitHub. `site/` is only a stub + `pay/` pages.
+4. Deploy, open https://storysite-entry.netlify.app/contact, submit a test, and
+   confirm the row in Supabase and portal **New inquiries**.
 
 More detail: [`docs/netlify-frontend.md`](docs/netlify-frontend.md).
