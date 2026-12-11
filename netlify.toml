@@ -19,19 +19,6 @@
 [functions]
   node_bundler = "esbuild"
 
-# Stable contact form (Function) — independent of Drop marketing HTML.
-[[redirects]]
-  from = "/contact"
-  to = "/.netlify/functions/contact-form"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/contact/"
-  to = "/.netlify/functions/contact-form"
-  status = 200
-  force = true
-
 [[redirects]]
   from = "/api/inquiries"
   to = "/.netlify/functions/inquiries"
