@@ -6,31 +6,40 @@ This repository is the **Netlify-hosted** site and inquiry backend. Submissions 
 
 ## What it does
 
-1. **Landing page** — Netlify Drop at [storysite-entry.netlify.app](https://storysite-entry.netlify.app) (not stored in GitHub).
-2. **Contact route (option 2)** — Function form at [`/contact`](https://storysite-entry.netlify.app/contact) → `POST /api/inquiries` → Supabase → management portal.
-3. **Database** — rows land in a Supabase Postgres `inquiries` table for follow-up.
+1. **Landing page** — Netlify Drop at `/` (keep intact; **not** stored in GitHub).
+2. **Contact wiring** — only [`/contact`](https://storysite-entry.netlify.app/contact) (Function) → `POST /api/inquiries` → Supabase → management portal.
+3. **Database** — rows land in Supabase `inquiries` for the portal.
 
 ## Architecture
 
 ```
-Drop marketing site (/)          Function form (/contact)
-                                        │
-                                        │  POST /api/inquiries
-                                        ▼
-                              inquiries Function → Supabase
-                                        │
-                                        ▼
-                              Management portal (New inquiries)
+Drop marketing site (/)     ← leave as-is (Netlify Drop)
+Function form (/contact)    ← only backend wiring entrypoint
+        │
+        │  POST /api/inquiries
+        ▼
+inquiries Function → Supabase → management portal
 ```
 
 | Path | Role |
 | --- | --- |
-| *Netlify Drop* | Production marketing HTML (keep as-is; do not copy into GitHub) |
-| [`site/`](site/) | Stub + Stripe `pay/` only — not a Drop HTML mirror |
-| [`portal/`](portal/) | Management dashboard — live Supabase via storysite-entry APIs |
-| [`netlify/functions/`](netlify/functions/) | `/contact` form, inquiry API, admin APIs, Forms hook |
-| [`supabase/migrations/`](supabase/migrations/) | `inquiries` schema + RLS / status migrations |
-| [`netlify.toml`](netlify.toml) | Publish/functions config and API redirects |
+| *Netlify Drop* | Production marketing HTML — never replaced by a Git copy |
+| [`site/`](site/) | `_redirects` + Stripe `pay/` only (no Drop HTML) |
+| [`portal/`](portal/) | Management dashboard |
+| [`netlify/functions/`](netlify/functions/) | `contact-form`, APIs, Forms hook |
+| [`scripts/deploy-keep-drop.mjs`](scripts/deploy-keep-drop.mjs) | Deploy functions while preserving live Drop files |
+
+## Keep Drop + ship `/contact`
+
+**Do not** finish Netlify “Link to Git” with publish directory `site` for
+production — that overwrites Drop. Cancel continuous Git publish, then:
+
+```bash
+npx netlify link
+npm run deploy:keep-drop
+```
+
+Details: [`docs/netlify-frontend.md`](docs/netlify-frontend.md).
 
 ## Local testing (mock frontend → Supabase)
 
@@ -86,10 +95,10 @@ Invoices can be paid through [Stripe Checkout](https://docs.stripe.com/payments/
    - `SUPABASE_URL` = `https://mvlmryudxtoqimaktayh.supabase.co`
    - `SUPABASE_ANON_KEY` = your project’s anon public key  
    (see [`.env.netlify.example`](.env.netlify.example))
-3. Link GitHub with publish directory `site` and functions `netlify/functions`.
-   Keep Drop as the marketing homepage when possible; do not vendor Drop HTML
-   into GitHub. `site/` is only a stub + `pay/` pages.
-4. Deploy, open https://storysite-entry.netlify.app/contact, submit a test, and
-   confirm the row in Supabase and portal **New inquiries**.
+3. Keep Drop as the published homepage. Do **not** use Git continuous deploy
+   with publish=`site` over production (it replaces Drop).
+4. Run `npm run deploy:keep-drop`, open
+   https://storysite-entry.netlify.app/contact, submit a test, and confirm the
+   row in Supabase / portal **New inquiries**.
 
 More detail: [`docs/netlify-frontend.md`](docs/netlify-frontend.md).

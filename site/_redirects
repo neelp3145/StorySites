@@ -1,0 +1,20 @@
+# Stable contact form (Function) — does not depend on Drop HTML.
+/contact  /.netlify/functions/contact-form  200
+/contact/ /.netlify/functions/contact-form  200
+
+# API rewrites (same intent as netlify.toml)
+/api/inquiries  /.netlify/functions/inquiries  200
+/api/admin/inquiries  /.netlify/functions/admin-inquiries  200
+/api/admin/inquiries/:id  /.netlify/functions/admin-inquiries?id=:id  200
+/api/admin/customers  /.netlify/functions/admin-customers  200
+/api/admin/customers/:id  /.netlify/functions/admin-customers?id=:id  200
+/api/admin/deleted-customers  /.netlify/functions/admin-deleted-customers  200
+/api/admin/projects  /.netlify/functions/admin-projects  200
+/api/admin/projects/:id  /.netlify/functions/admin-projects?id=:id  200
+/api/admin/invoices  /.netlify/functions/admin-invoices  200
+/api/admin/invoices/:id  /.netlify/functions/admin-invoices?id=:id  200
+/api/admin/hosting  /.netlify/functions/admin-hosting  200
+/api/admin/hosting/:id  /.netlify/functions/admin-hosting?id=:id  200
+/api/create-checkout-session  /.netlify/functions/create-checkout-session  200
+/api/offer-checkout  /.netlify/functions/offer-checkout  200
+/api/stripe-webhook  /.netlify/functions/stripe-webhook  200

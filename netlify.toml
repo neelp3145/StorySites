@@ -1,3 +1,6 @@
+# NOTE: Do not use Git continuous deploy with publish=site over production —
+# that replaces Netlify Drop HTML. Prefer: npm run deploy:keep-drop
+# (preserves live Drop files and adds /contact + functions).
 [build]
   publish = "site"
   functions = "netlify/functions"
