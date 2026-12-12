@@ -2,6 +2,10 @@
 /contact  /.netlify/functions/contact-form  200
 /contact/ /.netlify/functions/contact-form  200
 
+# Current Drop #contact POSTs here. Save first, then show thank-you.html.
+/thank-you  /.netlify/functions/thank-you-intake  200!
+/thank-you/ /.netlify/functions/thank-you-intake  200!
+
 # API rewrites (same intent as netlify.toml)
 /api/inquiries  /.netlify/functions/inquiries  200
 /api/admin/inquiries  /.netlify/functions/admin-inquiries  200

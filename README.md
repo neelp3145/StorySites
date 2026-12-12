@@ -7,16 +7,16 @@ This repository is the **Netlify-hosted** site and inquiry backend. Submissions 
 ## What it does
 
 1. **Landing page** — Netlify Drop at `/` (keep intact; **not** stored in GitHub).
-2. **Contact wiring** — only [`/contact`](https://storysite-entry.netlify.app/contact) (Function) → `POST /api/inquiries` → Supabase → management portal.
+2. **Contact wiring** — Drop `#contact` and [`/contact`](https://storysite-entry.netlify.app/contact) both reach Supabase through keep-drop Functions.
 3. **Database** — rows land in Supabase `inquiries` for the portal.
 
 ## Architecture
 
 ```
 Drop marketing site (/)     ← leave as-is (Netlify Drop)
-Function form (/contact)    ← only backend wiring entrypoint
+#contact submit / POST /thank-you / Function form (/contact)
         │
-        │  POST /api/inquiries
+        │  POST /api/inquiries  or  POST /thank-you
         ▼
 inquiries Function → Supabase → management portal
 ```
@@ -97,8 +97,8 @@ Invoices can be paid through [Stripe Checkout](https://docs.stripe.com/payments/
    (see [`.env.netlify.example`](.env.netlify.example))
 3. Keep Drop as the published homepage. Do **not** use Git continuous deploy
    with publish=`site` over production (it replaces Drop).
-4. Run `npm run deploy:keep-drop`, open
-   https://storysite-entry.netlify.app/contact, submit a test, and confirm the
-   row in Supabase / portal **New inquiries**.
+4. Run `npm run deploy:keep-drop` after every new Drop, then submit
+   https://storysite-entry.netlify.app/#contact and confirm the row in
+   Supabase / portal **New inquiries**.
 
 More detail: [`docs/netlify-frontend.md`](docs/netlify-frontend.md).

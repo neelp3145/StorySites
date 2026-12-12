@@ -35,6 +35,19 @@
   status = 200
   force = true
 
+# Current Drop #contact POSTs to /thank-you. Save the inquiry, then show thank-you.html.
+[[redirects]]
+  from = "/thank-you"
+  to = "/.netlify/functions/thank-you-intake"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/thank-you/"
+  to = "/.netlify/functions/thank-you-intake"
+  status = 200
+  force = true
+
 [[redirects]]
   from = "/api/inquiries"
   to = "/.netlify/functions/inquiries"

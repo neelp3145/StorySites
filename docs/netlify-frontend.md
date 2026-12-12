@@ -6,14 +6,20 @@
 - `#contact` and `/contact` both submit to  
   **`POST /api/inquiries`** → Supabase → management portal.
 
-### Why `#contact` looked broken
+### Why `#contact` breaks after a new Drop
 
-Without Functions deployed, the Drop form `POST`s to `/`, gets a normal HTML
-**200**, and shows success even though **nothing was saved**.  
-`/api/inquiries` and `/contact` also 404 until Functions are deployed.
+A new Netlify Drop publishes **only** the dropped files. That removes Functions,
+`/api/inquiries`, `/contact`, and the keep-drop wiring.
 
-`npm run deploy:keep-drop` deploys Functions and rewires the Drop form submit
-handler to `/api/inquiries` (layout unchanged).
+The current Drop form also POSTs to `/thank-you` with no `data-netlify`. Visitors
+can see “Thank you” even though **nothing is saved** to Supabase.
+
+`npm run deploy:keep-drop` restores Functions and wires:
+
+- `#contact` JS → `POST /api/inquiries`
+- native Drop POST `/thank-you` → save inquiry, then `/thank-you.html`
+
+Re-run it after **every** new Drop.
 
 ## Do not use Git “publish directory: site” over Drop
 
@@ -47,6 +53,7 @@ That script:
 4. Verify:
 
 - https://storysite-entry.netlify.app/ — Drop homepage unchanged  
+- https://storysite-entry.netlify.app/#contact — submit saves a row  
 - https://storysite-entry.netlify.app/contact — Function form  
 - Submit → row in Supabase / portal **New inquiries**
 
