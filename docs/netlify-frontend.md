@@ -46,7 +46,8 @@ npm run deploy:keep-drop
 
 That script:
 
-1. Downloads the **current live** Drop files (not from Git)
+1. Downloads the **current live** Drop files (not from Git). Non-public
+   deploy files such as `/netlify.toml` are skipped if the live site 404s them.
 2. Adds `_redirects` + `pay/` from the repo
 3. Deploys those files **plus** `netlify/functions` (including `contact-form`)
 

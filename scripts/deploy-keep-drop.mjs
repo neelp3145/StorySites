@@ -91,10 +91,26 @@ async function api(path, token) {
 async function download(url, dest) {
   const res = await fetch(url);
   if (!res.ok) {
-    fail(`Download failed ${url} → HTTP ${res.status}`);
+    throw new Error(`Download failed ${url} → HTTP ${res.status}`);
   }
   mkdirSync(dirname(dest), { recursive: true });
   await pipeline(Readable.fromWeb(res.body), createWriteStream(dest));
+}
+
+function isPublicDropFile(path) {
+  const p = String(path || "");
+  if (!p.startsWith("/") || p.includes("..")) return false;
+  // Netlify lists deploy metadata that is not a public Drop asset.
+  if (
+    p === "/netlify.toml" ||
+    p === "/package.json" ||
+    p === "/package-lock.json" ||
+    p.startsWith("/.netlify/") ||
+    p.startsWith("/netlify/")
+  ) {
+    return false;
+  }
+  return true;
 }
 
 function run(cmd, args) {
@@ -183,8 +199,10 @@ async function main() {
   console.log(`Downloading ${files.length} live file(s) from ${entryUrl}…`);
   for (const file of files) {
     const path = String(file.path || "");
-    if (!path.startsWith("/") || path.includes("..")) continue;
-    // Skip prior Git stub if somehow still listed alone — still download all
+    if (!isPublicDropFile(path)) {
+      console.warn(`Skip non-public file ${path || "(empty path)"}`);
+      continue;
+    }
     const dest = join(outDir, path.slice(1));
     const url = `${entryUrl}${path}`;
     try {
