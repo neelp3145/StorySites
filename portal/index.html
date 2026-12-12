@@ -15,7 +15,8 @@ function normalizeService(s){const t=String(s||'');if(/business/i.test(t))return
 function basePriceForService(s){return normalizeService(s)==='Business StorySite'?999:249}
 function projectDisplayNo(q){if(!q)return 0; if(q.projectNumber===0||q.projectNumber==='0')return 0; if(q.projectNumber!=null&&String(q.projectNumber).trim()!=='')return q.projectNumber; return 0}
 function isArchivedCustomer(p){return /^archived$/i.test(String(p&&p.customerStatus||''))}
-function isCompletedCustomer(p){return (p&&p.projects||[]).some(q=>q&&q.delivery)}
+function isCompletedCustomer(p){const q=project(p);return !!(q&&q.delivery)}
+function isActiveCustomer(p){return !!(p&&(p.customerId||p.contactedAt))&&!isArchivedCustomer(p)&&!isCompletedCustomer(p)}
 function completedOn(p){const dates=(p&&p.projects||[]).map(q=>q&&q.delivery&&q.delivery.at).filter(Boolean).sort();return dates.at(-1)||now()}
 function serviceSelectHtml(selected){const cur=normalizeService(selected);return SERVICE_OPTIONS.map(s=>`<option value="${esc(s)}"${cur===s?' selected':''}>${esc(s)}</option>`).join('')}
 
@@ -182,10 +183,10 @@ function render(){document.getElementById('nav').innerHTML=[['home','◫ Overvie
 function intro(label,title,desc,right=''){return `<div class="header"><div><div class="kicker">${label}</div><h1>${title}</h1><p>${desc}</p></div><div class="row">${right}</div></div>`}
 function home(){
   const fresh=state.people.filter(p=>!p.contactedAt).length;
-  const isCustomer=p=>!!(p.customerId||p.contactedAt)&&!isArchivedCustomer(p);
+  const isCustomer=p=>isActiveCustomer(p);
   const active=state.people.filter(p=>isCustomer(p)&&step(p)<10).length;
   const waiting=state.people.filter(p=>isCustomer(p)&&(step(p)===4||step(p)===5)).length;
-  const totalCustomers=state.people.filter(isCustomer).length;
+  const totalCustomers=state.people.filter(p=>!!(p.customerId||p.contactedAt)&&!isArchivedCustomer(p)).length;
   // Each closed project counts once, including completed modification requests.
   const completed=state.people.flatMap(p=>(p.projects||[]).filter(q=>!!q.delivery).map(q=>({person:p,project:q})))
     .sort((a,b)=>String(b.project.delivery?.at||'').localeCompare(String(a.project.delivery?.at||'')));
@@ -200,7 +201,7 @@ function home(){
 function inbox(){const all=state.people.filter(p=>!p.contactedAt).filter(p=>(p.name+' '+p.email+' '+p.request).toLowerCase().includes(filter.toLowerCase()));return intro('First point of contact','New inquiries','Review the inquiry and send your introduction. Discovery starts only after you confirm actual outreach.',`<button class="button orange" data-cmd="new-inquiry">＋ Add inquiry</button>`)+`<div class="card"><input class="search" id="search" placeholder="Find a new inquiry…" value="${esc(filter)}"><div id="inboxrows">${inboxRows(all)}</div></div><div class="notice">Opening an inquiry does not change its status. Draft your introduction or make a call, then explicitly confirm outreach before entering customer discovery.</div>`}
 function inboxRows(all){return all.length?all.map(p=>`<div class="listrow"><div><strong>${esc(p.name)}</strong><p>${esc(p.email)} · ${esc(p.service)} · Received ${short(p.received)}</p><p>${esc(p.request)}</p></div><div class="row"><span class="pill pending">New · Not contacted</span><button class="button orange" data-open="${esc(p.id)}">Review Inquiry →</button></div></div>`).join(''):'<div class="empty">No new inquiries in this view.</div>'}
 function customers(){
-  const base=state.people.filter(p=>(p.customerId||p.contactedAt)&&!isArchivedCustomer(p));
+  const base=state.people.filter(p=>isActiveCustomer(p));
   const all=sortCustomersByRequestDate(base.filter(p=>(p.name+' '+p.email+' '+p.service).toLowerCase().includes(filter.toLowerCase())));
   const dateCtl=`<label style="display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:750;color:#6c767d;text-transform:uppercase;letter-spacing:.6px">Request date<select id="customer-date-sort" style="font:inherit;font-weight:600;text-transform:none;letter-spacing:0;color:var(--ink);border:1px solid #dce1e2;border-radius:9px;padding:10px 11px;background:white;min-width:180px"><option value="desc"${customerDateSort==='desc'?' selected':''}>Newest first</option><option value="asc"${customerDateSort==='asc'?' selected':''}>Oldest first</option></select></label>`;
   const emptyMsg=base.length?'No active customers match this search.':'No active customers yet. Contact-form intake and Mark Contacted both create customer records.';
@@ -261,7 +262,7 @@ function detail(){
     ? `<button type="button" class="button light" data-cmd="stage-goto:2">Go to Offer</button>`
     : `<span class="pill ${s>=10?'ready':'pending'}">${esc(phaseLabel)}</span>`;
   return intro('Customer workspace',esc(p.name),`${esc(p.email)} · ${esc(p.service)}`,
-    `<button class="button" data-view="customers">← Active Customers</button>`)+
+    `<button class="button" data-view="${isCompletedCustomer(p)?'completed':'customers'}">← ${isCompletedCustomer(p)?'Completed Customers':'Active Customers'}</button>`)+
     renderStepbar(focus,unlocked,s>=10||isCompletedCustomer(p))+
     `<div class="layout2"><div><div class="card strong"><div class="row between"><h2>One clear next action</h2>${nextActionBadge}</div>${actionBox(p,q,viewStep,s)}</div>`+
     `<div class="card"><div class="row between"><h2>Customer Materials & Discovery</h2>${p.discoveryReviewedAt?'<button class="button" data-cmd="discovery">Update discovery</button>':''}</div><p class="muted tiny">Capture information during your consultation and update it whenever more materials arrive.</p>${summaryDiscovery(p)}<div class="hr"></div><div class="row between"><h3>Customer files</h3><button class="button" data-cmd="file-upload">＋ Add file</button></div>${fileRows(p,q,4)}</div>`+
@@ -528,7 +529,7 @@ document.addEventListener('change',e=>{if(e.target.id==='offer-service'){const f
 document.addEventListener('input',e=>{if(e.target.id==='search'){filter=e.target.value;if(view==='deleted'){const arr=(state.deletedCustomers||[]).filter(c=>(c.name+' '+c.email+' '+c.service).toLowerCase().includes(filter.toLowerCase()));const el=document.getElementById('deletedrows');if(el)el.innerHTML=arr.length?arr.map(c=>`<div class="listrow"><div><strong>${esc(c.name)}</strong><p>${esc(c.email)} · ${esc(c.service||'—')}</p></div><span class="pill pending">Deleted</span></div>`).join(''):'<div class="empty">No deleted customers yet.</div>';return}let arr=state.people.filter(p=>{
       const isCust=!!(p.customerId||p.contactedAt);
       if(view==='inbox') return !p.contactedAt;
-      if(view==='customers') return isCust&&!isArchivedCustomer(p);
+      if(view==='customers') return isActiveCustomer(p);
       if(view==='archived') return isCust&&isArchivedCustomer(p);
       if(view==='completed') return isCompletedCustomer(p);
       return isCust;
