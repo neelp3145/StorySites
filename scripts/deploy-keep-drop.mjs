@@ -41,6 +41,40 @@ function fail(message) {
   process.exit(1);
 }
 
+/**
+ * Point the Drop #contact form at POST /api/inquiries (JSON).
+ * Keeps Drop markup/layout; only replaces the false-success fetch('/') handler.
+ */
+function patchDropContactForm(html) {
+  const marker = "const form=byId('story-form'),feedback=byId('form-feedback');";
+  if (!html.includes(marker)) {
+    console.warn(
+      "Warning: story-form submit handler not found; leaving index.html submit JS unchanged.",
+    );
+    return html;
+  }
+
+  const replacement = `const form=byId('story-form'),feedback=byId('form-feedback');
+form.addEventListener('submit',async function(e){e.preventDefault();feedback.className='feedback';feedback.textContent='';if(!form.reportValidity())return;const button=byId('submit-btn');if(location.protocol==='file:'){feedback.className='feedback bad show';feedback.textContent='This file is being opened locally. Deploy to Netlify to test submissions.';return}button.disabled=true;button.firstElementChild.textContent='Sending…';try{const data=new FormData(form);const payload={full_name:String(data.get('full_name')||'').trim(),email:String(data.get('email')||'').trim(),phone:String(data.get('phone')||'').trim()||null,request_type:String(data.get('request_type')||'').trim(),service_type:String(data.get('service_type')||'').trim(),hosting_preference:String(data.get('hosting_preference')||'').trim()||null,project_details:String(data.get('project_details')||'').trim(),contact_consent:data.get('contact_consent')==='yes',terms_acknowledged:data.get('terms_acknowledged')==='yes',terms_version:String(data.get('terms_version')||''),quote_displayed:String(data.get('quote_displayed')||'')||null,'bot-field':String(data.get('bot-field')||'')};const response=await fetch('/api/inquiries',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload)});const body=await response.json().catch(function(){return{}});if(!response.ok||body.ok===false)throw Error(body.message||('HTTP '+response.status));feedback.className='feedback good show';feedback.textContent=body.message||'Your request has been submitted. Thank you — we will review it and follow up.';form.reset()}catch(err){feedback.className='feedback bad show';feedback.textContent=(err&&err.message)?err.message:'Your request could not be confirmed. Please try again.';}finally{button.disabled=false;button.firstElementChild.textContent='Send my request'}});`;
+
+  // Replace from marker through the end of the original submit listener assignment.
+  const start = html.indexOf(marker);
+  const endMarker =
+    "button.firstElementChild.textContent='Send my request'}});";
+  const end = html.indexOf(endMarker, start);
+  if (start < 0 || end < 0) {
+    console.warn(
+      "Warning: could not locate full story-form listener; leaving submit JS unchanged.",
+    );
+    return html;
+  }
+  return (
+    html.slice(0, start) +
+    replacement +
+    html.slice(end + endMarker.length)
+  );
+}
+
 async function api(path, token) {
   const res = await fetch(`https://api.netlify.com/api/v1${path}`, {
     headers: { Authorization: `Bearer ${token}` },
@@ -162,7 +196,7 @@ async function main() {
   }
 
   // Guard: refuse if homepage looks like our Git stub
-  const home = readFileSync(join(outDir, "index.html"), "utf8");
+  let home = readFileSync(join(outDir, "index.html"), "utf8");
   if (
     home.includes("marketing homepage is maintained via") ||
     home.includes("Netlify Drop</strong>")
@@ -172,12 +206,19 @@ async function main() {
     );
   }
 
+  // Wire #contact → /api/inquiries without redesigning Drop.
+  // Live Drop currently POSTs to `/` and treats any HTML 200 as success, so
+  // nothing reaches Supabase when Functions/Forms are missing.
+  home = patchDropContactForm(home);
+  writeFileSync(join(outDir, "index.html"), home);
+
   writeFileSync(
     join(outDir, ".keep-drop-deploy.json"),
     JSON.stringify(
       {
         preservedFrom: entryUrl,
         fileCount: files.length,
+        contactWiredTo: "/api/inquiries",
         at: new Date().toISOString(),
       },
       null,
@@ -197,11 +238,11 @@ async function main() {
     "--functions",
     "netlify/functions",
     "--message",
-    "keep-drop + /contact function",
+    "keep-drop + #contact→/api/inquiries + /contact function",
   ]);
 
   console.log("Done. Verify:");
-  console.log(`  ${entryUrl}/          (Drop homepage)`);
+  console.log(`  ${entryUrl}/#contact  (Drop form → /api/inquiries → portal)`);
   console.log(`  ${entryUrl}/contact   (Function form → /api/inquiries → portal)`);
 }
 

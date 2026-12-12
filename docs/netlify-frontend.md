@@ -3,9 +3,17 @@
 ## Goal
 
 - **Netlify Drop** stays the marketing site at `/` (not stored in GitHub).
-- Backend wiring is only  
-  **https://storysite-entry.netlify.app/contact**  
-  → Function → `POST /api/inquiries` → Supabase → management portal.
+- `#contact` and `/contact` both submit to  
+  **`POST /api/inquiries`** → Supabase → management portal.
+
+### Why `#contact` looked broken
+
+Without Functions deployed, the Drop form `POST`s to `/`, gets a normal HTML
+**200**, and shows success even though **nothing was saved**.  
+`/api/inquiries` and `/contact` also 404 until Functions are deployed.
+
+`npm run deploy:keep-drop` deploys Functions and rewires the Drop form submit
+handler to `/api/inquiries` (layout unchanged).
 
 ## Do not use Git “publish directory: site” over Drop
 
