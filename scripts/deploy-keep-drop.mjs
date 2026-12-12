@@ -101,22 +101,35 @@ function run(cmd, args) {
   }
 }
 
+function tokenFromCliConfig(configPath) {
+  if (!existsSync(configPath)) return null;
+  try {
+    const cfg = JSON.parse(readFileSync(configPath, "utf8"));
+    const users = cfg.users || {};
+    const preferredId = cfg.userId;
+    const preferred = preferredId ? users[preferredId] : null;
+    const user = preferred || Object.values(users)[0];
+    return user?.auth?.token || user?.token || null;
+  } catch {
+    return null;
+  }
+}
+
 function resolveToken() {
   if (process.env.NETLIFY_AUTH_TOKEN) return process.env.NETLIFY_AUTH_TOKEN;
-  // Fall back to Netlify CLI config if present
-  const configPath = join(
-    process.env.HOME || "",
-    ".config/netlify/config.json",
-  );
-  if (existsSync(configPath)) {
-    try {
-      const cfg = JSON.parse(readFileSync(configPath, "utf8"));
-      const users = cfg.users || {};
-      const user = Object.values(users)[0];
-      if (user?.auth?.token) return user.auth.token;
-    } catch {
-      // ignore
-    }
+  // Creating a PAT in the Netlify UI does not set this automatically.
+  // `npx netlify login` stores the CLI token in OS-specific config files.
+  const home = process.env.HOME || "";
+  const configPaths = [
+    process.env.XDG_CONFIG_HOME
+      ? join(process.env.XDG_CONFIG_HOME, "netlify/config.json")
+      : null,
+    join(home, ".config/netlify/config.json"), // Linux
+    join(home, "Library/Preferences/netlify/config.json"), // macOS
+  ].filter(Boolean);
+  for (const configPath of configPaths) {
+    const token = tokenFromCliConfig(configPath);
+    if (token) return token;
   }
   return null;
 }
@@ -140,7 +153,11 @@ async function main() {
   const siteId = resolveSiteId();
   if (!token) {
     fail(
-      "Missing NETLIFY_AUTH_TOKEN (or netlify CLI login). Refusing to deploy.",
+      "Missing Netlify auth. Creating a token in the dashboard is not enough unless you export it.\n" +
+        "On this machine run one of:\n" +
+        "  export NETLIFY_AUTH_TOKEN='your-personal-access-token'\n" +
+        "  npm run deploy:keep-drop\n" +
+        "or rely on `npx netlify login` (CLI config on macOS is ~/Library/Preferences/netlify/config.json).",
     );
   }
   if (!siteId) {
