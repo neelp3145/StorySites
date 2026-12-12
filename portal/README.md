@@ -10,6 +10,7 @@ Layout and styling are unchanged — only the data source was wired.
 | --- | --- |
 | New inquiries | Inquiries still awaiting first outreach (`status=New`) |
 | Customers | Contacted / active journey records |
+| Completed Customers | Customers with a delivered / closed project |
 | Overview metrics | Derived from the same people list |
 | File library | Still browser-local in this UI (unchanged) |
 

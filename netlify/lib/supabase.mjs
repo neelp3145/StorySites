@@ -64,7 +64,7 @@ export function inquiryToPortal(row) {
     request_type: row.request_type,
     hosting: row.hosting_preference || "",
     status: toPortalStatus(row.status),
-    date: (row.created_at || "").toString().slice(0, 10),
+    date: row.created_at || "",
     notes: details,
     project_details: row.project_details || "",
     quote_displayed: row.quote_displayed || "",
@@ -115,7 +115,7 @@ export function customerToPortal(row) {
     notes: row.notes || "",
     portal_state: row.portal_state || null,
     inquiry_id: row.inquiry_id != null ? String(row.inquiry_id) : null,
-    date: (row.created_at || "").toString().slice(0, 10),
+    date: row.created_at || "",
   };
 }
 
