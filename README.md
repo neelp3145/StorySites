@@ -14,9 +14,9 @@ This repository is the **Netlify-hosted** site and inquiry backend. Submissions 
 
 ```
 Drop marketing site (/)     ← leave as-is (Netlify Drop)
-#contact submit / POST /thank-you / Function form (/contact)
+#contact submit / POST /storysite-request-confirmed/ / Function form (/contact)
         │
-        │  POST /api/inquiries  or  POST /thank-you
+        │  POST /api/inquiries  or  POST /storysite-request-confirmed/
         ▼
 inquiries Function → Supabase → management portal
 ```

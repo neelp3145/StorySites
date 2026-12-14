@@ -2,7 +2,11 @@
 /contact  /.netlify/functions/contact-form  200
 /contact/ /.netlify/functions/contact-form  200
 
-# Current Drop #contact POSTs here. Save first, then show thank-you.html.
+# Current Drop #contact POSTs to /storysite-request-confirmed/.
+# Older Drop builds posted to /thank-you. Save first, then show the confirmation page.
+# 200! so the static Drop confirmation page does not swallow the POST.
+/storysite-request-confirmed  /.netlify/functions/thank-you-intake  200!
+/storysite-request-confirmed/ /.netlify/functions/thank-you-intake  200!
 /thank-you  /.netlify/functions/thank-you-intake  200!
 /thank-you/ /.netlify/functions/thank-you-intake  200!
 

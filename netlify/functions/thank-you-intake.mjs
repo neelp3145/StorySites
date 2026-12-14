@@ -1,6 +1,7 @@
 /**
- * Current Drop #contact posts natively to /thank-you.
- * GET keeps the Drop thank-you page. POST saves the inquiry, then redirects.
+ * Current Drop #contact posts natively to /storysite-request-confirmed/.
+ * Older Drop builds posted to /thank-you. Both paths save the inquiry,
+ * then show the matching confirmation page.
  */
 import { handler as inquiriesHandler } from "./inquiries.mjs";
 
@@ -11,6 +12,38 @@ function decodeBody(event) {
     ...event,
     body: Buffer.from(event.body, "base64").toString("utf8"),
     isBase64Encoded: false,
+  };
+}
+
+function requestPath(event) {
+  const headers = event?.headers || {};
+  const parts = [
+    event?.rawUrl,
+    event?.path,
+    event?.rawPath,
+    headers["x-forwarded-uri"],
+    headers["x-original-url"],
+    headers["x-nf-original-path"],
+  ];
+  return parts.filter(Boolean).join(" ");
+}
+
+function confirmationLocation(event) {
+  const path = requestPath(event);
+  if (/storysite-request-confirmed/i.test(path)) {
+    return "/storysite-request-confirmed/index.html";
+  }
+  return "/thank-you.html";
+}
+
+function redirectToConfirmation(event) {
+  return {
+    statusCode: 303,
+    headers: {
+      Location: confirmationLocation(event),
+      "Cache-Control": "no-store",
+    },
+    body: "",
   };
 }
 
@@ -50,7 +83,7 @@ export async function handler(event) {
     return {
       statusCode: 302,
       headers: {
-        Location: "/thank-you.html",
+        Location: confirmationLocation(event),
         "Cache-Control": "no-store",
       },
       body: "",
@@ -74,14 +107,7 @@ export async function handler(event) {
   }
 
   if (result.statusCode >= 200 && result.statusCode < 300 && payload.ok !== false) {
-    return {
-      statusCode: 303,
-      headers: {
-        Location: "/thank-you.html",
-        "Cache-Control": "no-store",
-      },
-      body: "",
-    };
+    return redirectToConfirmation(event);
   }
 
   return {

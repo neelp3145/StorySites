@@ -11,12 +11,14 @@
 A new Netlify Drop publishes **only** the dropped files. That removes Functions,
 `/api/inquiries`, `/contact`, and the keep-drop wiring.
 
-The current Drop form also POSTs to `/thank-you` with no `data-netlify`. Visitors
-can see “Thank you” even though **nothing is saved** to Supabase.
+The current Drop form also POSTs to `/storysite-request-confirmed/` with no
+`data-netlify`. Visitors can see “Thank you” even though **nothing is saved**
+to Supabase. Older Drop builds posted to `/thank-you`; that path is still handled.
 
 `npm run deploy:keep-drop` restores Functions and wires:
 
 - `#contact` JS → `POST /api/inquiries`
+- native Drop POST `/storysite-request-confirmed/` → save inquiry, then the confirmation page
 - native Drop POST `/thank-you` → save inquiry, then `/thank-you.html`
 
 Re-run it after **every** new Drop.

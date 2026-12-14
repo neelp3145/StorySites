@@ -35,7 +35,21 @@
   status = 200
   force = true
 
-# Current Drop #contact POSTs to /thank-you. Save the inquiry, then show thank-you.html.
+# Current Drop #contact POSTs to /storysite-request-confirmed/.
+# Older Drop builds posted to /thank-you. Save the inquiry, then show the confirmation page.
+# force = true because the Drop also publishes a static page at these paths.
+[[redirects]]
+  from = "/storysite-request-confirmed"
+  to = "/.netlify/functions/thank-you-intake"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/storysite-request-confirmed/"
+  to = "/.netlify/functions/thank-you-intake"
+  status = 200
+  force = true
+
 [[redirects]]
   from = "/thank-you"
   to = "/.netlify/functions/thank-you-intake"
