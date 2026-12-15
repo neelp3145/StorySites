@@ -53,15 +53,22 @@ export function getStripe() {
   if (!value) {
     const present = stripeRelatedEnvNames() || "(none)";
     const err = new Error(
-      `Missing STRIPE_SECRET_KEY on storysite-entry. Add it under Netlify → storysite-entry → Environment variables, then clear-cache redeploy. Stripe-related env keys visible to this function: ${present}.`
+      `Missing STRIPE_SECRET_KEY. Add a Stripe secret key (sk_test_… or sk_live_…) under Netlify → Environment variables for this site, then redeploy. Stripe-related env keys visible to this function: ${present}.`
     );
     err.statusCode = 503;
     throw err;
   }
 
   if (!/^sk_(test|live)_/.test(value)) {
+    const hint = /^mk_/i.test(value)
+      ? " That value looks like a Stripe merchant/account id (mk_…), not a secret key."
+      : /^pk_/i.test(value)
+        ? " Publishable keys (pk_…) will not work here."
+        : /^rk_/i.test(value)
+          ? " Restricted keys (rk_…) will not work here."
+          : "";
     const err = new Error(
-      `STRIPE_SECRET_KEY must be a Stripe secret key starting with sk_test_ or sk_live_. Loaded ${name}=${keyFingerprint(value)}. Publishable (pk_) and restricted (rk_) keys will not work here.`
+      `STRIPE_SECRET_KEY must be a Stripe secret key starting with sk_test_ or sk_live_. Loaded ${name}=${keyFingerprint(value)}.${hint} Paste the Secret key from Stripe Dashboard → Developers → API keys, then redeploy.`
     );
     err.statusCode = 503;
     throw err;

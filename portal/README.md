@@ -44,6 +44,8 @@ Ensure **storysite-entry** allows origin `https://portal-experiment.netlify.app`
 ## Stripe (Approve Proposal & Cost)
 
 Use this portal to create and send offers. The customer button calls
-`https://storysite-entry.netlify.app/api/offer-checkout` — set
-`STRIPE_SECRET_KEY` (`sk_live_…` / `sk_test_…`) on the **storysite-entry**
-Netlify site, not on portal-experiment (this site has no functions).
+`https://storysite-entry.netlify.app/api/offer-checkout`. Set
+`STRIPE_SECRET_KEY` to a Stripe **secret** key (`sk_live_…` or `sk_test_…`)
+on **storysite-entry**. Do not paste a merchant id (`mk_…`), publishable key
+(`pk_…`), or restricted key (`rk_…`). After changing the value, redeploy so
+Functions pick it up.

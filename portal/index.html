@@ -19,7 +19,8 @@ function isCompletedCustomer(p){const q=project(p);return !!(q&&q.delivery)}
 function isActiveCustomer(p){return !!(p&&(p.customerId||p.contactedAt))&&!isArchivedCustomer(p)&&!isCompletedCustomer(p)}
 const STORYSITES_SENDER_EMAIL='richard@foovision-llc.com';
 function storysitesSender(){return STORYSITES_SENDER_EMAIL}
-function senderLine(){return `<p class="muted tiny">Sender: <b>${esc(storysitesSender())}</b></p>`}
+function senderAccountReminder(){return `Please make sure you are logged into your ${storysitesSender()} Google Account to send emails via this address`}
+function senderLine(){return `<p class="muted tiny">${esc(senderAccountReminder())}</p>`}
 function completedOn(p){const dates=(p&&p.projects||[]).map(q=>q&&q.delivery&&q.delivery.at).filter(Boolean).sort();return dates.at(-1)||now()}
 function serviceSelectHtml(selected){const cur=normalizeService(selected);return SERVICE_OPTIONS.map(s=>`<option value="${esc(s)}"${cur===s?' selected':''}>${esc(s)}</option>`).join('')}
 
@@ -352,10 +353,11 @@ function formattedTerms(value,email=false){
 // email; it DOES NOT send mail, prove identity, or update the dashboard automatically.
 // Production must replace this with an authenticated, server-verified acceptance endpoint.
 function offerCheckoutBase(){
-  // Customer-facing offer HTML is often opened from file:// — always use the deployed entry API.
+  // Customer-facing offer HTML is often opened from file:// — always use the entry
+  // site's Stripe secret. portal-experiment may carry a non-secret Stripe key.
   const fromMeta=String(state.meta?.checkoutBase||'').trim();
   if(/^https?:\/\//i.test(fromMeta)) return fromMeta.replace(/\/$/,'');
-  return 'https://portal-experiment.netlify.app';
+  return 'https://storysite-entry.netlify.app';
 }
 function offerCheckoutUrl(p,q){
   const o=q.offer||{};
@@ -496,7 +498,8 @@ function emailIntro(cid){
   let p=state.people.find(x=>x.id===cid);
   const sender=storysitesSender();
   const sub=`StorySites™ — Let's talk about your idea`;
-  const b=`Sender: ${sender}\n\nHello ${p.name},\n\nThank you for your interest in StorySites. I'd love to learn more about what you have in mind and discuss what your personalized site might include.\n\nWould you be available for a brief phone call? Please share a couple of days and times that work for you.\n\nThank you,\nRichard\nFOOVISION LLC · StorySites™\nSender: ${sender}`;
+  const reminder=senderAccountReminder();
+  const b=`${reminder}\n\nHello ${p.name},\n\nThank you for your interest in StorySites. I'd love to learn more about what you have in mind and discuss what your personalized site might include.\n\nWould you be available for a brief phone call? Please share a couple of days and times that work for you.\n\nThank you,\nRichard\nFOOVISION LLC · StorySites™\n${reminder}`;
   openGmailDraft(p.email,sub,b,sender);
 }
 function offerEmail(){
@@ -508,8 +511,9 @@ function offerEmail(){
   persist();
   // Download the HTML offer so it can be attached in Gmail.
   downloadCustomerOffer();
+  const reminder=senderAccountReminder();
   const subject='StorySites™ Personalized Offer — '+q.id+' v'+o.version;
-  const body=`Sender: ${sender}\n\nHello ${p.name},\n\nThank you for discussing your StorySite with me. Attached is your personalized StorySites offer (proposal v${o.version}) including the service terms (${o.termsVersion}).\n\nPlease review the scope, deliverables, total price (${money(o.total)}) and terms. To approve and pay, open the attached HTML offer in a browser and click “Approve Proposal & Cost”. That opens secure Stripe Checkout for the proposal total. Work begins after payment is completed.\n\nThank you,\nRichard\nFOOVISION LLC · StorySites™\nSender: ${sender}\n\nNOTE: Attach the downloaded offer HTML before sending.`;
+  const body=`${reminder}\n\nHello ${p.name},\n\nThank you for discussing your StorySite with me. Attached is your personalized StorySites offer (proposal v${o.version}) including the service terms (${o.termsVersion}).\n\nPlease review the scope, deliverables, total price (${money(o.total)}) and terms. To approve and pay, open the attached HTML offer in a browser and click “Approve Proposal & Cost”. That opens secure Stripe Checkout for the proposal total. Work begins after payment is completed.\n\nThank you,\nRichard\nFOOVISION LLC · StorySites™\n${reminder}\n\nNOTE: Attach the downloaded offer HTML before sending.`;
   openGmailDraft(p.email,subject,body,sender);
 }
 function backup(){dl(new Blob([JSON.stringify({format:'StorySites-Simple-v1',exported:now(),records:state},null,2)],{type:'application/json'}),'StorySites_Simple_Demo_Backup.json')}
