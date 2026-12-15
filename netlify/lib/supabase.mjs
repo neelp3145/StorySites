@@ -1,13 +1,26 @@
 import { createClient } from "@supabase/supabase-js";
 import { STORYSITES_ALLOWED_ORIGINS } from "./origins.mjs";
 
+function readEnv(name) {
+  const fromNetlify =
+    globalThis.Netlify && typeof globalThis.Netlify.env?.get === "function"
+      ? globalThis.Netlify.env.get(name)
+      : "";
+  const fromProcess = process.env[name] || "";
+  return String(fromNetlify || fromProcess || "").trim();
+}
+
+export function supabaseConfigured() {
+  return Boolean(
+    readEnv("SUPABASE_URL") &&
+      (readEnv("SUPABASE_SERVICE_ROLE_KEY") || readEnv("SUPABASE_ANON_KEY")),
+  );
+}
+
 export function getSupabaseAdmin() {
-  const supabaseUrl = (process.env.SUPABASE_URL || "").trim();
-  const supabaseKey = (
-    process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    process.env.SUPABASE_ANON_KEY ||
-    ""
-  ).trim();
+  const supabaseUrl = readEnv("SUPABASE_URL");
+  const supabaseKey =
+    readEnv("SUPABASE_SERVICE_ROLE_KEY") || readEnv("SUPABASE_ANON_KEY");
 
   if (!supabaseUrl || !supabaseKey) {
     const err = new Error("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY");

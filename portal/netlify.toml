@@ -14,6 +14,12 @@
   node_bundler = "esbuild"
 
 [[redirects]]
+  from = "/api/health"
+  to = "/.netlify/functions/health"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/api/inquiries"
   to = "/.netlify/functions/inquiries"
   status = 200

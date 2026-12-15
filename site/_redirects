@@ -11,6 +11,7 @@
 /thank-you/ /.netlify/functions/thank-you-intake  200!
 
 # API rewrites (same intent as netlify.toml)
+/api/health  /.netlify/functions/health  200
 /api/inquiries  /.netlify/functions/inquiries  200
 /api/admin/inquiries  /.netlify/functions/admin-inquiries  200
 /api/admin/inquiries/:id  /.netlify/functions/admin-inquiries?id=:id  200
