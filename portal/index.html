@@ -17,6 +17,9 @@ function projectDisplayNo(q){if(!q)return 0; if(q.projectNumber===0||q.projectNu
 function isArchivedCustomer(p){return /^archived$/i.test(String(p&&p.customerStatus||''))}
 function isCompletedCustomer(p){const q=project(p);return !!(q&&q.delivery)}
 function isActiveCustomer(p){return !!(p&&(p.customerId||p.contactedAt))&&!isArchivedCustomer(p)&&!isCompletedCustomer(p)}
+const STORYSITES_SENDER_EMAIL='richard@foovision-llc.com';
+function storysitesSender(){return STORYSITES_SENDER_EMAIL}
+function senderLine(){return `<p class="muted tiny">Sender: <b>${esc(storysitesSender())}</b></p>`}
 function completedOn(p){const dates=(p&&p.projects||[]).map(q=>q&&q.delivery&&q.delivery.at).filter(Boolean).sort();return dates.at(-1)||now()}
 function serviceSelectHtml(selected){const cur=normalizeService(selected);return SERVICE_OPTIONS.map(s=>`<option value="${esc(s)}"${cur===s?' selected':''}>${esc(s)}</option>`).join('')}
 
@@ -272,9 +275,9 @@ function detail(){
 }
 function actionBox(p,q,s,actualS){actualS=actualS==null?s:actualS;
   if(s===0&&p.contactedAt)return `<h2>Contact completed</h2><p>First outreach was confirmed on ${short(p.contactedAt)} via ${esc(p.contactMethod||'outreach')}. Use the arrows to move forward through Discover and Offer.</p>`;
-  if(!p.contactedAt)return `<h2>Send the introduction first</h2><p>This inquiry remains <strong>New</strong>. Review the request, then actually send the Gmail introduction or make a phone call. Only afterward confirm that outreach occurred. Discovery fields, uploads, and proposal creation remain locked until then.</p><div class="row"><button class="button primary" data-cmd="intro-email:${esc(p.id)}">Open Introduction Draft in Gmail →</button><button class="button" data-cmd="contact:${esc(p.id)}">Confirm I Contacted Them</button></div>`;
+  if(!p.contactedAt)return `<h2>Send the introduction first</h2><p>This inquiry remains <strong>New</strong>. Review the request, then actually send the Gmail introduction or make a phone call. Only afterward confirm that outreach occurred. Discovery fields, uploads, and proposal creation remain locked until then.</p>${senderLine()}<div class="row"><button class="button primary" data-cmd="intro-email:${esc(p.id)}">Open Introduction Draft in Gmail →</button><button class="button" data-cmd="contact:${esc(p.id)}">Confirm I Contacted Them</button></div>`;
   if(s===1&&!p.discoveryReviewedAt&&!Object.values(p.discovery||{}).some(Boolean))return `<h2>Begin customer discovery</h2><p>You've confirmed first outreach. Now capture the customer's needs and materials during your discussion. Save discovery when you're ready to begin the offer.</p><div class="row"><button class="button primary" data-cmd="discovery">Begin Customer Discovery →</button></div>`;
-  const actions=[['Initial inquiry','Reach out by phone or email, then confirm Contacted.','contact:'+p.id,'Mark Contacted'],['Capture discovery','Record consultation notes and materials before preparing the offer.','discovery','Begin Customer Discovery'],['Discovery recorded','Prepare a branded offer based on the agreed scope.','offer','Create Personalized Offer'],['Offer draft saved','Opens Gmail with the customer recipient, your sender account, and subject prefilled. Attach the downloaded offer HTML, then send.','offer-email','Preview & Send Branded Offer'],['Offer sent — awaiting customer','When the customer has completed Stripe Checkout from the offer (or otherwise confirmed), verify approval here to unlock Payment.','import-approval','Confirm Customer Approval'],['Acceptance recorded','Request payment, then record verified full payment.','payment','Record Verified Payment'],['Paid — ready to start','Start the approved project.','start','Start Build'],['Build in progress','Share a preview with the customer for feedback.','review','Send for Customer Review'],['Customer reviewing','After revisions, record the customer’s final authorization to publish.','final','Record Final Approval'],['Ready to publish','Record the final live URL or delivered HTML and close the job.','delivery','Record Delivery & Close'],['Project closed','Original project is complete. Create a separate modification for future paid changes.','modification','＋ New Modification']];
+  const actions=[['Initial inquiry','Reach out by phone or email, then confirm Contacted.','contact:'+p.id,'Mark Contacted'],['Capture discovery','Record consultation notes and materials before preparing the offer.','discovery','Begin Customer Discovery'],['Discovery recorded','Prepare a branded offer based on the agreed scope.','offer','Create Personalized Offer'],['Offer draft saved','Opens Gmail with the customer recipient, sender '+storysitesSender()+', and subject prefilled. Attach the downloaded offer HTML, then send.','offer-email','Preview & Send Branded Offer'],['Offer sent — awaiting customer','When the customer has completed Stripe Checkout from the offer (or otherwise confirmed), verify approval here to unlock Payment.','import-approval','Confirm Customer Approval'],['Acceptance recorded','Request payment, then record verified full payment.','payment','Record Verified Payment'],['Paid — ready to start','Start the approved project.','start','Start Build'],['Build in progress','Share a preview with the customer for feedback.','review','Send for Customer Review'],['Customer reviewing','After revisions, record the customer’s final authorization to publish.','final','Record Final Approval'],['Ready to publish','Record the final live URL or delivered HTML and close the job.','delivery','Record Delivery & Close'],['Project closed','Original project is complete. Create a separate modification for future paid changes.','modification','＋ New Modification']];
   let [title,desc,cmd,label]=actions[s]||actions[1];
   const browsingPast=actualS!=null&&s<actualS;
   const browsingFuture=actualS!=null&&s>actualS;
@@ -282,7 +285,7 @@ function actionBox(p,q,s,actualS){actualS=actualS==null?s:actualS;
   if(browsingPast&&s!==3)return `<h2>${title}</h2><p>${desc}</p><p class="muted tiny">Browsing a completed stage. Use the arrows to return to the current next action.</p><div class="row">${q?.offer?`<button class="button" data-cmd="${q.accepted?'preview':'offer'}">${q.accepted?'View Offer':'Edit offer'}</button>`:''}</div>`;
   // Offer draft: keep preview/edit, plus explicit mark-sent to unlock Approval.
   if(s===3&&q?.offer&&!q.offer.sentAt){
-    return `<h2>${title}</h2><p>${desc}</p><div class="row"><button class="button primary" data-cmd="offer-email">Preview & Send Branded Offer →</button><button class="button" data-cmd="offer">Edit offer</button><button class="button" data-cmd="offer-sent">I've sent the offer</button></div>`;
+    return `<h2>${title}</h2><p>${desc}</p>${senderLine()}<div class="row"><button class="button primary" data-cmd="offer-email">Preview & Send Branded Offer →</button><button class="button" data-cmd="offer">Edit offer</button><button class="button" data-cmd="offer-sent">I've sent the offer</button></div>`;
   }
   if(s===3&&q?.offer?.sentAt){
     return `<h2>Offer sent — awaiting customer</h2><p>Proposal v${esc(q.offer.version)} was marked sent. When ${esc(p.name)} has sent their confirmation, verify it here to unlock Payment.</p><div class="row"><button class="button primary" data-cmd="import-approval">Confirm Customer Approval →</button><button class="button" data-cmd="preview">View Offer</button></div>`;
@@ -484,32 +487,29 @@ function findFile(fid){for(const p of state.people){let f=[...(p.files||[]),...p
 async function serveFile(fid,viewIt){let entry=findFile(fid);if(!entry)return alert('File metadata not found');try{let f=await fileGet(fid);if(!f?.blob)return alert('File content is unavailable in this browser.');let u=URL.createObjectURL(f.blob);if(viewIt&&(/image\//.test(f.type)||f.type==='application/pdf')){let opened=window.open(u,'_blank');if(!opened)alert('The browser blocked the preview. Try Download instead.');setTimeout(()=>URL.revokeObjectURL(u),60000)}else{dl(f.blob,entry.f.name);URL.revokeObjectURL(u)}}catch(e){alert('Cannot retrieve this browser-local file: '+e.message)}}
 function openGmailDraft(to,subject,body,from){
   // Gmail opens a draft in the signed-in Google account; it does not send the message.
-  // authuser helps select the sender account when multiple Google accounts are signed in.
-  let url='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(to||'')+'&su='+encodeURIComponent(subject||'')+'&body='+encodeURIComponent(body||'');
-  if(from) url+='&authuser='+encodeURIComponent(from);
+  // authuser asks Gmail to open the StorySites sender account when that account is signed in.
+  const sender=String(from||storysitesSender()).trim()||storysitesSender();
+  let url='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(to||'')+'&su='+encodeURIComponent(subject||'')+'&body='+encodeURIComponent(body||'')+'&authuser='+encodeURIComponent(sender);
   const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';document.body.appendChild(a);a.click();a.remove();
 }
-function emailIntro(cid){let p=state.people.find(x=>x.id===cid),sub=`StorySites™ — Let's talk about your idea`,b=`Hello ${p.name},\n\nThank you for your interest in StorySites. I'd love to learn more about what you have in mind and discuss what your personalized site might include.\n\nWould you be available for a brief phone call? Please share a couple of days and times that work for you.\n\nThank you,\nRichard\nFOOVISION LLC · StorySites™`;openGmailDraft(p.email,sub,b)}
+function emailIntro(cid){
+  let p=state.people.find(x=>x.id===cid);
+  const sender=storysitesSender();
+  const sub=`StorySites™ — Let's talk about your idea`;
+  const b=`Sender: ${sender}\n\nHello ${p.name},\n\nThank you for your interest in StorySites. I'd love to learn more about what you have in mind and discuss what your personalized site might include.\n\nWould you be available for a brief phone call? Please share a couple of days and times that work for you.\n\nThank you,\nRichard\nFOOVISION LLC · StorySites™\nSender: ${sender}`;
+  openGmailDraft(p.email,sub,b,sender);
+}
 function offerEmail(){
   let p=person(),q=project(p);if(!p||!q?.offer)return alert('Save an offer draft first.');
   const o=q.offer;
+  const sender=storysitesSender();
   state.meta=state.meta||{};
-  let sender=String(state.meta.senderEmail||state.meta.approvalEmail||'').trim();
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sender)){
-    const entered=String(prompt('Enter the StorySites / FOOVISION Gmail address this offer should be sent from (sender):','')||'').trim();
-    if(!entered)return;
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(entered))return alert('Enter a valid sender email address.');
-    sender=entered;
-    state.meta.senderEmail=sender;
-    if(!state.meta.approvalEmail) state.meta.approvalEmail=sender;
-    persist();
-  }else if(!state.meta.senderEmail){
-    state.meta.senderEmail=sender;persist();
-  }
+  state.meta.senderEmail=sender;
+  persist();
   // Download the HTML offer so it can be attached in Gmail.
   downloadCustomerOffer();
   const subject='StorySites™ Personalized Offer — '+q.id+' v'+o.version;
-  const body=`Hello ${p.name},\n\nThank you for discussing your StorySite with me. Attached is your personalized StorySites offer (proposal v${o.version}) including the service terms (${o.termsVersion}).\n\nPlease review the scope, deliverables, total price (${money(o.total)}) and terms. To approve and pay, open the attached HTML offer in a browser and click “Approve Proposal & Cost”. That opens secure Stripe Checkout for the proposal total. Work begins after payment is completed.\n\nThank you,\nRichard\nFOOVISION LLC · StorySites™\nSender: ${sender}\n\nNOTE: Attach the downloaded offer HTML before sending.`;
+  const body=`Sender: ${sender}\n\nHello ${p.name},\n\nThank you for discussing your StorySite with me. Attached is your personalized StorySites offer (proposal v${o.version}) including the service terms (${o.termsVersion}).\n\nPlease review the scope, deliverables, total price (${money(o.total)}) and terms. To approve and pay, open the attached HTML offer in a browser and click “Approve Proposal & Cost”. That opens secure Stripe Checkout for the proposal total. Work begins after payment is completed.\n\nThank you,\nRichard\nFOOVISION LLC · StorySites™\nSender: ${sender}\n\nNOTE: Attach the downloaded offer HTML before sending.`;
   openGmailDraft(p.email,subject,body,sender);
 }
 function backup(){dl(new Blob([JSON.stringify({format:'StorySites-Simple-v1',exported:now(),records:state},null,2)],{type:'application/json'}),'StorySites_Simple_Demo_Backup.json')}
