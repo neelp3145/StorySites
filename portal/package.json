@@ -1,0 +1,8 @@
+{
+  "name": "storysites-portal",
+  "private": true,
+  "dependencies": {
+    "@supabase/supabase-js": "^2.119.0",
+    "stripe": "^23.2.0"
+  }
+}

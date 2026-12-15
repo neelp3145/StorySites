@@ -1,8 +1,107 @@
-# Used when the portal-experiment Netlify site sets
-# Base directory = portal (so the root netlify.toml does not force publish=site).
+# portal-experiment hosts the management UI and the durable backend.
+# Base directory must stay `portal` so this file is used instead of the
+# root netlify.toml. A Drop upload on storysite-entry cannot remove these functions.
 [build]
+  command = "npm install && node ../scripts/prepare-portal-functions.mjs"
   publish = "."
-  # No functions here — admin APIs live on storysite-entry.
+  functions = "functions"
+
+[build.environment]
+  SECRETS_SCAN_OMIT_KEYS = "SUPABASE_URL"
+  SECRETS_SCAN_OMIT_PATHS = ".netlify/**"
+
+[functions]
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/api/inquiries"
+  to = "/.netlify/functions/inquiries"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/admin/inquiries"
+  to = "/.netlify/functions/admin-inquiries"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/admin/inquiries/:id"
+  to = "/.netlify/functions/admin-inquiries?id=:id"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/admin/customers"
+  to = "/.netlify/functions/admin-customers"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/admin/customers/:id"
+  to = "/.netlify/functions/admin-customers?id=:id"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/admin/deleted-customers"
+  to = "/.netlify/functions/admin-deleted-customers"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/admin/projects"
+  to = "/.netlify/functions/admin-projects"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/admin/projects/:id"
+  to = "/.netlify/functions/admin-projects?id=:id"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/admin/invoices"
+  to = "/.netlify/functions/admin-invoices"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/admin/invoices/:id"
+  to = "/.netlify/functions/admin-invoices?id=:id"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/admin/hosting"
+  to = "/.netlify/functions/admin-hosting"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/admin/hosting/:id"
+  to = "/.netlify/functions/admin-hosting?id=:id"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/create-checkout-session"
+  to = "/.netlify/functions/create-checkout-session"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/offer-checkout"
+  to = "/.netlify/functions/offer-checkout"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/stripe-webhook"
+  to = "/.netlify/functions/stripe-webhook"
+  status = 200
+  force = true
 
 [[headers]]
   for = "/*"

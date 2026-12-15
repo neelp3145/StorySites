@@ -2,9 +2,12 @@
 # that replaces Netlify Drop HTML. Prefer: npm run deploy:keep-drop
 # (preserves live Drop files and adds /contact + functions).
 [build]
-  publish = "site"
+  # Git builds keep the live Drop homepage and add functions beside it.
+  # A raw Netlify Drop still publishes only the dropped files. The durable
+  # API lives on portal-experiment, so that upload no longer removes it.
+  publish = ".netlify-keep-drop-publish"
   functions = "netlify/functions"
-  command = "npm install"
+  command = "npm install && node scripts/build-preserve-drop.mjs"
 
 # Secrets scanning: SUPABASE_URL is a public project URL (safe to omit).
 # Function bundles may embed server-only env at build time; they are not

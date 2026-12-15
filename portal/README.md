@@ -2,8 +2,9 @@
 
 Same UI as https://portal-experiment.netlify.app.
 
-Data loads from Supabase through the StorySites backend on
-[storysite-entry](https://storysite-entry.netlify.app) (`/api/admin/*`).
+Data loads from Supabase through this site's own `/api/admin/*` functions.
+If those functions are not deployed yet, the UI falls back to
+[storysite-entry](https://storysite-entry.netlify.app).
 Layout and styling are unchanged — only the data source was wired.
 
 | Portal view | Live source |
@@ -34,7 +35,8 @@ Use `?api=local` only when Netlify Functions are running locally.
 | --- | --- |
 | Base directory | `portal` |
 | Publish directory | `.` |
-| Functions | empty |
+| Functions | `functions` (copied from `netlify/functions` during the build) |
+| Environment | Same Supabase and Stripe variables as storysite-entry |
 
 Ensure **storysite-entry** allows origin `https://portal-experiment.netlify.app`
 (already listed in `netlify/lib/origins.mjs`).

@@ -76,7 +76,12 @@ export function appOrigin(event) {
   const fromEnv = (process.env.STORYSITES_PUBLIC_URL || "").replace(/\/$/, "");
   if (fromEnv) return fromEnv;
   const headers = event.headers || {};
-  const host = headers["x-forwarded-host"] || headers.host;
+  const host = headers["x-forwarded-host"] || headers.host || "";
+  // Checkout return pages live on the Drop site. Portal-hosted functions
+  // should still send customers back to those static pages.
+  if (/portal-experiment|storysites-mgmt-portal/i.test(host)) {
+    return "https://storysite-entry.netlify.app";
+  }
   const proto = headers["x-forwarded-proto"] || "https";
   if (host) return `${proto}://${host}`;
   return "https://storysite-entry.netlify.app";

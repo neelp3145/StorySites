@@ -8,8 +8,14 @@
 
 ### Why `#contact` breaks after a new Drop
 
-A new Netlify Drop publishes **only** the dropped files. That removes Functions,
-`/api/inquiries`, `/contact`, and the keep-drop wiring.
+A new Netlify Drop publishes **only** the dropped files on **storysite-entry**.
+That removes Functions on that site. The durable API and management portal
+now live on **portal-experiment**, so a Drop upload does not take the backend down.
+A Git deploy of storysite-entry rebuilds from the live Drop homepage, so a
+backend code push does not replace the marketing HTML.
+
+Each saved signup also posts the existing `storysite-inquiries` Netlify Form,
+which emails `richard@foovision-llc.com`.
 
 The current Drop form also POSTs to `/storysite-request-confirmed/` with no
 `data-netlify`. Visitors can see “Thank you” even though **nothing is saved**

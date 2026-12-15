@@ -29,6 +29,7 @@ import { dirname, join, relative } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { fileURLToPath } from "node:url";
 import { Readable } from "node:stream";
+import { patchDropContactForm } from "./drop-contact.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const outDir = join(root, ".netlify-keep-drop-publish");
@@ -39,44 +40,6 @@ const entryUrl = (
 function fail(message) {
   console.error(message);
   process.exit(1);
-}
-
-/**
- * Point the Drop #contact form at POST /api/inquiries (JSON).
- * Keeps Drop markup/layout; replaces whichever submit handler the current Drop uses.
- */
-function patchDropContactForm(html) {
-  const marker = "const form=byId('story-form'),feedback=byId('form-feedback');";
-  if (!html.includes(marker)) {
-    console.warn(
-      "Warning: story-form submit handler not found; leaving index.html submit JS unchanged.",
-    );
-    return html;
-  }
-
-  const replacement = `const form=byId('story-form'),feedback=byId('form-feedback');
-form.addEventListener('submit',async function(e){e.preventDefault();feedback.className='feedback';feedback.textContent='';if(!form.reportValidity())return;const button=byId('submit-btn');if(location.protocol==='file:'){feedback.className='feedback bad show';feedback.textContent='This file is being opened locally. Deploy to Netlify to test submissions.';return}button.disabled=true;button.firstElementChild.textContent='Sending…';try{const data=new FormData(form);const payload={full_name:String(data.get('full_name')||'').trim(),email:String(data.get('email')||'').trim(),phone:String(data.get('phone')||'').trim()||null,request_type:String(data.get('request_type')||'').trim(),service_type:String(data.get('service_type')||'').trim(),hosting_preference:String(data.get('hosting_preference')||'').trim()||null,project_details:String(data.get('project_details')||'').trim(),contact_consent:data.get('contact_consent')==='yes',terms_acknowledged:data.get('terms_acknowledged')==='yes',terms_version:String(data.get('terms_version')||''),quote_displayed:String(data.get('quote_displayed')||'')||null,'bot-field':String(data.get('bot-field')||'')};const response=await fetch('/api/inquiries',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload)});const body=await response.json().catch(function(){return{}});if(!response.ok||body.ok===false)throw Error(body.message||('HTTP '+response.status));form.reset();location.assign('/storysite-request-confirmed/');}catch(err){feedback.className='feedback bad show';feedback.textContent=(err&&err.message)?err.message:'Your request could not be confirmed. Please try again.';}finally{button.disabled=false;button.firstElementChild.textContent='Send my request'}});
-window.addEventListener('pageshow',function(){const button=byId('submit-btn');button.disabled=false;button.firstElementChild.textContent='Send my request'});`;
-
-  const start = html.indexOf(marker);
-  const nextBlock = html.indexOf(
-    "// Opening an example never navigates the host page",
-    start,
-  );
-  if (start < 0 || nextBlock < 0) {
-    console.warn(
-      "Warning: could not locate full story-form listener; leaving submit JS unchanged.",
-    );
-    return html;
-  }
-
-  let patched =
-    html.slice(0, start) + replacement + "\n\n" + html.slice(nextBlock);
-
-  // Keep the Drop form action. After keep-drop, native POSTs to
-  // /storysite-request-confirmed/ or /thank-you are handled by
-  // thank-you-intake, which saves then shows the confirmation page.
-  return patched;
 }
 
 async function api(path, token) {
@@ -256,7 +219,7 @@ async function main() {
       {
         preservedFrom: entryUrl,
         fileCount: files.length,
-        contactWiredTo: "/api/inquiries",
+        contactWiredTo: "portal /api/inquiries + Netlify Forms email",
         at: new Date().toISOString(),
       },
       null,
@@ -276,11 +239,11 @@ async function main() {
     "--functions",
     "netlify/functions",
     "--message",
-    "keep-drop + #contact→/api/inquiries + /contact function",
+    "keep-drop + #contact portal API + Forms email + /contact function",
   ]);
 
   console.log("Done. Verify:");
-  console.log(`  ${entryUrl}/#contact  (Drop form → /api/inquiries → portal)`);
+  console.log(`  ${entryUrl}/#contact  (Drop form → portal API, email to richard@foovision-llc.com)`);
   console.log(`  ${entryUrl}/contact   (Function form → /api/inquiries → portal)`);
 }
 

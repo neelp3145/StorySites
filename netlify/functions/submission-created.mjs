@@ -7,6 +7,7 @@
  */
 import { getSupabaseAdmin } from "../lib/supabase.mjs";
 import { syncIntakeFromInquiry } from "../lib/intake.mjs";
+import { findRecentDuplicate } from "../lib/notify.mjs";
 
 function asBool(value) {
   if (typeof value === "boolean") return value;
@@ -104,6 +105,15 @@ export async function handler(event) {
       quote_displayed: clean(data.quote_displayed, 255),
       status: "new",
     };
+
+    const existing = await findRecentDuplicate(supabase, row);
+    if (existing) {
+      console.log("submission-created: inquiry already saved", existing.id);
+      return {
+        statusCode: 200,
+        body: JSON.stringify({ ok: true, id: existing.id, duplicate: true }),
+      };
+    }
 
     const { data: inquiry, error } = await supabase
       .from("inquiries")

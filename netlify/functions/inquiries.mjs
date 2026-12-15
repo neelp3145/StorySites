@@ -1,6 +1,7 @@
 import { getSupabaseAdmin } from "../lib/supabase.mjs";
 import { syncIntakeFromInquiry } from "../lib/intake.mjs";
 import { allowOrigin, STORYSITES_ENTRY_DEFAULT } from "../lib/origins.mjs";
+import { findRecentDuplicate, notifySignupEmail } from "../lib/notify.mjs";
 
 function corsHeaders(origin) {
   const allow = allowOrigin(origin, STORYSITES_ENTRY_DEFAULT);
@@ -133,32 +134,52 @@ export async function handler(event) {
   };
 
   try {
-    const { data: inquiry, error } = await supabase
-      .from("inquiries")
-      .insert(row)
-      .select("id")
-      .single();
-    if (error) {
-      console.error("Supabase inquiry insert failed", error);
-      return {
-        statusCode: 500,
-        headers,
-        body: JSON.stringify({
-          ok: false,
-          message: "Could not save your request. Please try again.",
-        }),
-      };
+    let inquiry = null;
+    let created = false;
+    try {
+      inquiry = await findRecentDuplicate(supabase, row);
+    } catch (dupError) {
+      console.error("Duplicate inquiry lookup failed", dupError);
+    }
+
+    if (!inquiry) {
+      const inserted = await supabase
+        .from("inquiries")
+        .insert(row)
+        .select("id")
+        .single();
+      if (inserted.error) {
+        console.error("Supabase inquiry insert failed", inserted.error);
+        return {
+          statusCode: 500,
+          headers,
+          body: JSON.stringify({
+            ok: false,
+            message: "Could not save your request. Please try again.",
+          }),
+        };
+      }
+      inquiry = inserted.data;
+      created = true;
     }
 
     let related = null;
-    try {
-      related = await syncIntakeFromInquiry(supabase, {
-        inquiryId: inquiry.id,
-        row,
-      });
-    } catch (syncError) {
-      // Inquiry is saved; related records are best-effort so the form still succeeds.
-      console.error("Intake sync failed after inquiry save", syncError);
+    if (created) {
+      try {
+        related = await syncIntakeFromInquiry(supabase, {
+          inquiryId: inquiry.id,
+          row,
+        });
+      } catch (syncError) {
+        // Inquiry is saved; related records are best-effort so the form still succeeds.
+        console.error("Intake sync failed after inquiry save", syncError);
+      }
+
+      try {
+        await notifySignupEmail({ ...row, id: inquiry.id });
+      } catch (notifyError) {
+        console.error("Signup email notification failed", notifyError);
+      }
     }
 
     return {

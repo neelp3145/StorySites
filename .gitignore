@@ -20,4 +20,7 @@ __pycache__/
 # Local Netlify folder
 .netlify
 .netlify-keep-drop-publish
+portal/functions
+portal/lib
+portal/node_modules
 deno.lock

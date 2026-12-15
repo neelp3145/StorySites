@@ -250,14 +250,28 @@ function pageHtml() {
 
         btn.disabled = true;
         try {
-          var res = await fetch("/api/inquiries", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", Accept: "application/json" },
-            body: JSON.stringify(payload)
-          });
-          var body = await res.json().catch(function () { return {}; });
-          if (!res.ok || body.ok === false) {
-            show(false, body.message || ("Could not submit (HTTP " + res.status + ")."));
+          var bases = ["https://portal-experiment.netlify.app", ""];
+          var saved = false;
+          var lastMessage = "";
+          for (var i = 0; i < bases.length; i++) {
+            try {
+              var res = await fetch(bases[i] + "/api/inquiries", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", Accept: "application/json" },
+                body: JSON.stringify(payload)
+              });
+              var body = await res.json().catch(function () { return {}; });
+              if (res.ok && body.ok !== false) {
+                saved = true;
+                break;
+              }
+              lastMessage = body.message || ("Could not submit (HTTP " + res.status + ").");
+            } catch (err) {
+              lastMessage = "Network error — please try again.";
+            }
+          }
+          if (!saved) {
+            show(false, lastMessage || "Could not submit.");
             return;
           }
           form.reset();

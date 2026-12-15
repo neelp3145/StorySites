@@ -44,7 +44,7 @@ async function clearDeletedCustomers(){
     if(window.StorySitesDB&&StorySitesDB.clearDeletedCustomers){
       await StorySitesDB.clearDeletedCustomers();
     }else{
-      const base=(window.STORYSITES_API_BASE||'https://storysite-entry.netlify.app').replace(/\/$/,'');
+      const base=(window.STORYSITES_API_BASE||'').replace(/\/$/,'');
       const res=await fetch(base+'/api/admin/deleted-customers',{method:'DELETE',headers:{'Accept':'application/json'}});
       const body=await res.json().catch(()=>({}));
       if(!res.ok) throw new Error(body.message||('HTTP '+res.status));
@@ -106,7 +106,7 @@ async function apiPatchCustomerStatus(customerId, status){
   if(window.StorySitesDB&&StorySitesDB.setCustomerStatus){
     return StorySitesDB.setCustomerStatus(customerId, status);
   }
-  const base=(window.STORYSITES_API_BASE||'https://storysite-entry.netlify.app').replace(/\/$/,'');
+  const base=(window.STORYSITES_API_BASE||'').replace(/\/$/,'');
   const res=await fetch(base+'/api/admin/customers/'+encodeURIComponent(customerId),{method:'PATCH',headers:{'Accept':'application/json','Content-Type':'application/json'},body:JSON.stringify({status})});
   const body=await res.json().catch(()=>({}));
   if(!res.ok) throw new Error(body.message||('HTTP '+res.status));
@@ -122,7 +122,7 @@ async function deleteCustomer(customerId){
     if(window.StorySitesDB&&StorySitesDB.deleteCustomer){
       await StorySitesDB.deleteCustomer(cid);
     }else{
-      await fetch((window.STORYSITES_API_BASE||'https://storysite-entry.netlify.app').replace(/\/$/,'')+'/api/admin/customers/'+encodeURIComponent(cid),{method:'DELETE',headers:{'Accept':'application/json'}}).then(async r=>{const b=await r.json().catch(()=>({}));if(!r.ok)throw new Error(b.message||('HTTP '+r.status));return b});
+      await fetch((window.STORYSITES_API_BASE||'').replace(/\/$/,'')+'/api/admin/customers/'+encodeURIComponent(cid),{method:'DELETE',headers:{'Accept':'application/json'}}).then(async r=>{const b=await r.json().catch(()=>({}));if(!r.ok)throw new Error(b.message||('HTTP '+r.status));return b});
     }
     if(p){state.people=state.people.filter(x=>x!==p&&String(x.customerId||'')!==cid&&String(x.id)!==cid)}
     if(selected&&p&&selected===p.id){selected=null;view='customers'}
@@ -355,7 +355,7 @@ function offerCheckoutBase(){
   // Customer-facing offer HTML is often opened from file:// — always use the deployed entry API.
   const fromMeta=String(state.meta?.checkoutBase||'').trim();
   if(/^https?:\/\//i.test(fromMeta)) return fromMeta.replace(/\/$/,'');
-  return 'https://storysite-entry.netlify.app';
+  return 'https://portal-experiment.netlify.app';
 }
 function offerCheckoutUrl(p,q){
   const o=q.offer||{};
@@ -553,12 +553,21 @@ document.addEventListener('change',async e=>{if(e.target.id==='restore-file'){le
 /* Data-only Supabase bridge — no UI/layout changes */
 (function(){
   const apiBase=(typeof window.STORYSITES_API_BASE==='string'?window.STORYSITES_API_BASE:'').replace(/\/$/,'');
-  async function api(path, opts){
-    opts=opts||{};
-    const res=await fetch(apiBase+path,{...opts,headers:{'Accept':'application/json','Content-Type':'application/json',...(opts.headers||{})}});
+  const apiFallback=(typeof window.STORYSITES_API_FALLBACK==='string'?window.STORYSITES_API_FALLBACK:'').replace(/\/$/,'');
+  async function apiOnce(base, path, opts){
+    const res=await fetch(base+path,{...opts,headers:{'Accept':'application/json','Content-Type':'application/json',...(opts.headers||{})}});
     const body=await res.json().catch(()=>({}));
     if(!res.ok) throw new Error(body.message||('HTTP '+res.status));
     return body;
+  }
+  async function api(path, opts){
+    opts=opts||{};
+    try{
+      return await apiOnce(apiBase, path, opts);
+    }catch(err){
+      if(!apiFallback || apiFallback===apiBase) throw err;
+      return await apiOnce(apiFallback, path, opts);
+    }
   }
   function formatRequest(inq, c){
     const parts=[];

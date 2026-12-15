@@ -7,7 +7,9 @@
     "build": "npm install",
     "test:dev": "netlify dev --dir=site --port=8888",
     "portal:dev": "netlify dev --dir=portal --port=8890",
-    "deploy:keep-drop": "node scripts/deploy-keep-drop.mjs"
+    "deploy:keep-drop": "node scripts/deploy-keep-drop.mjs",
+    "build:preserve-drop": "node scripts/build-preserve-drop.mjs",
+    "portal:prepare": "node scripts/prepare-portal-functions.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",
