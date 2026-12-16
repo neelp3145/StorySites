@@ -278,7 +278,7 @@ function actionBox(p,q,s,actualS){actualS=actualS==null?s:actualS;
   if(s===0&&p.contactedAt)return `<h2>Contact completed</h2><p>First outreach was confirmed on ${short(p.contactedAt)} via ${esc(p.contactMethod||'outreach')}. Use the arrows to move forward through Discover and Offer.</p>`;
   if(!p.contactedAt)return `<h2>Send the introduction first</h2><p>This inquiry remains <strong>New</strong>. Review the request, then actually send the Gmail introduction or make a phone call. Only afterward confirm that outreach occurred. Discovery fields, uploads, and proposal creation remain locked until then.</p>${senderLine()}<div class="row"><button class="button primary" data-cmd="intro-email:${esc(p.id)}">Open Introduction Draft in Gmail →</button><button class="button" data-cmd="contact:${esc(p.id)}">Confirm I Contacted Them</button></div>`;
   if(s===1&&!p.discoveryReviewedAt&&!Object.values(p.discovery||{}).some(Boolean))return `<h2>Begin customer discovery</h2><p>You've confirmed first outreach. Now capture the customer's needs and materials during your discussion. Save discovery when you're ready to begin the offer.</p><div class="row"><button class="button primary" data-cmd="discovery">Begin Customer Discovery →</button></div>`;
-  const actions=[['Initial inquiry','Reach out by phone or email, then confirm Contacted.','contact:'+p.id,'Mark Contacted'],['Capture discovery','Record consultation notes and materials before preparing the offer.','discovery','Begin Customer Discovery'],['Discovery recorded','Prepare a branded offer based on the agreed scope.','offer','Create Personalized Offer'],['Offer draft saved','Opens Gmail with the customer recipient, a clean subject, and the branded offer in the message body. Stay signed into '+storysitesSender()+' when sending.','offer-email','Preview & Send Branded Offer'],['Offer sent — awaiting customer','When the customer has completed Stripe Checkout from the offer (or otherwise confirmed), verify approval here to unlock Payment.','import-approval','Confirm Customer Approval'],['Acceptance recorded','Request payment, then record verified full payment.','payment','Record Verified Payment'],['Paid — ready to start','Start the approved project.','start','Start Build'],['Build in progress','Share a preview with the customer for feedback.','review','Send for Customer Review'],['Customer reviewing','After revisions, record the customer’s final authorization to publish.','final','Record Final Approval'],['Ready to publish','Record the final live URL or delivered HTML and close the job.','delivery','Record Delivery & Close'],['Project closed','Original project is complete. Create a separate modification for future paid changes.','modification','＋ New Modification']];
+  const actions=[['Initial inquiry','Reach out by phone or email, then confirm Contacted.','contact:'+p.id,'Mark Contacted'],['Capture discovery','Record consultation notes and materials before preparing the offer.','discovery','Begin Customer Discovery'],['Discovery recorded','Prepare a branded offer based on the agreed scope.','offer','Create Personalized Offer'],['Offer draft saved','Opens Gmail with the customer recipient, a clean subject, and the branded HTML offer ready to paste into the message body. Stay signed into '+storysitesSender()+' when sending.','offer-email','Preview & Send Branded Offer'],['Offer sent — awaiting customer','When the customer has completed Stripe Checkout from the offer (or otherwise confirmed), verify approval here to unlock Payment.','import-approval','Confirm Customer Approval'],['Acceptance recorded','Request payment, then record verified full payment.','payment','Record Verified Payment'],['Paid — ready to start','Start the approved project.','start','Start Build'],['Build in progress','Share a preview with the customer for feedback.','review','Send for Customer Review'],['Customer reviewing','After revisions, record the customer’s final authorization to publish.','final','Record Final Approval'],['Ready to publish','Record the final live URL or delivered HTML and close the job.','delivery','Record Delivery & Close'],['Project closed','Original project is complete. Create a separate modification for future paid changes.','modification','＋ New Modification']];
   let [title,desc,cmd,label]=actions[s]||actions[1];
   const browsingPast=actualS!=null&&s<actualS;
   const browsingFuture=actualS!=null&&s>actualS;
@@ -378,7 +378,7 @@ function customerApprovalButton(p,q){
   const href=offerCheckoutUrl(p,q);
   return `<section style="margin:20px 0;padding:20px;border:2px solid #eb6746;border-radius:12px;background:#fff8f4"><h2 style="margin-top:0">Approve your proposal and total cost</h2><p><b>Project:</b> ${esc(projectDisplayNo(q))} &nbsp; <b>Proposal:</b> v${esc(o.version)}<br><b>Total cost:</b> ${money(o.total)} &nbsp; <b>Terms:</b> ${esc(o.termsVersion)}</p><p>By continuing to secure Stripe Checkout, you confirm that you have reviewed and approve the work, total price, exclusions and terms shown above, and authorize payment of <b>${money(o.total)}</b>.</p><p><a href="${esc(href)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#172029;color:white;text-decoration:none;border-radius:9px;padding:13px 19px;font-weight:800">✓ Approve Proposal &amp; Cost</a></p><p style="font-size:12px;color:#5d6670"><b>Important:</b> Clicking opens Stripe Checkout in your browser so you can enter payment details. Your card is charged only after you complete Checkout. Work begins after full verified payment for project ${esc(projectDisplayNo(q))}, proposal v${esc(o.version)}, total ${money(o.total)}, terms ${esc(o.termsVersion)}.</p></section>`;
 }
-function offerDoc(p,q,customerFacing=false){let o=q.offer||{}, terms=o.termsText||state.terms.at(-1).body;return `<div class="offerpaper"><div style="border-bottom:3px solid #eb6746;padding-bottom:13px;margin-bottom:18px"><div style="font-weight:900;font-size:25px;letter-spacing:-1px">STORY<span style="color:#eb6746">SITES</span>™</div><div style="font-size:10px;letter-spacing:2px">A FOOVISION LLC PRODUCT</div></div><div style="font-size:11px;color:#555">PERSONALIZED PROJECT OFFER · ${esc(projectDisplayNo(q))} · VERSION ${esc(o.version)}</div><h1>Your StorySite, thoughtfully built.</h1><p><b>Prepared for:</b> ${esc(p.name)} (${esc(p.email)})<br><b>Service:</b> ${esc(q.service)}<br><b>Prepared:</b> ${short(o.savedAt)}</p><h2>What we'll create</h2><div style="white-space:pre-wrap">${esc(o.scope)}</div><h2>Exclusions</h2><div style="white-space:pre-wrap">${esc(o.exclusions)}</div><h2>Your materials</h2>${offerMaterialsBlock(p,q)}<h2>Investment</h2><table style="width:100%;border-collapse:collapse"><tr><td>Creation / modification</td><td style="text-align:right">${money(o.price)}</td></tr><tr><td>Managed hosting</td><td style="text-align:right">${money(o.hosting==='managed'?99:0)}</td></tr><tr style="font-size:19px;border-top:1px solid #ddd"><td><b>Total</b></td><td style="text-align:right"><b>${money(o.total)}</b></td></tr></table><p>Includes ${esc(o.revisions)} reasonable in-scope revision rounds. Timing: ${esc(o.timing)}. Full verified payment is required before development.</p><h2>Acceptance</h2><p>Please review this offer and the attached StorySites Service Terms (version <b>${esc(o.termsVersion)}</b>). To proceed, use <b>Approve Proposal &amp; Cost</b> to accept proposal <b>v${esc(o.version)}</b>, the total price of <b>${money(o.total)}</b>, those service terms, and pay securely through Stripe Checkout.</p>${customerFacing?customerApprovalButton(p,q):''}<h2>StorySites Service Terms · ${esc(o.termsVersion)}</h2>${formattedTerms(terms)}<hr><p style="font-size:11px;color:#606970">FOOVISION LLC · StorySites™ | Offer ${esc(projectDisplayNo(q))} · v${esc(o.version)}</p></div>`}
+function offerDoc(p,q,customerFacing=false){let o=q.offer||{}, terms=o.termsText||state.terms.at(-1).body;return `<div class="offerpaper"><div style="border-bottom:3px solid #eb6746;padding-bottom:13px;margin-bottom:18px"><div style="font-weight:900;font-size:25px;letter-spacing:-1px">STORY<span style="color:#eb6746">SITES</span>™</div><div style="font-size:10px;letter-spacing:2px">A FOOVISION LLC PRODUCT</div></div><div style="font-size:11px;color:#555">PERSONALIZED PROJECT OFFER · ${esc(projectDisplayNo(q))} · VERSION ${esc(o.version)}</div><h1>Your StorySite, thoughtfully built.</h1><p><b>Prepared for:</b> ${esc(p.name)} (${esc(p.email)})<br><b>Service:</b> ${esc(q.service)}<br><b>Prepared:</b> ${short(o.savedAt)}</p><h2>What we'll create</h2><div style="white-space:pre-wrap">${esc(o.scope)}</div><h2>Exclusions</h2><div style="white-space:pre-wrap">${esc(o.exclusions)}</div><h2>Your materials</h2>${offerMaterialsBlock(p,q)}<h2>Investment</h2><table style="width:100%;border-collapse:collapse"><tr><td>Creation / modification</td><td style="text-align:right">${money(o.price)}</td></tr><tr><td>Managed hosting</td><td style="text-align:right">${money(o.hosting==='managed'?99:0)}</td></tr><tr style="font-size:19px;border-top:1px solid #ddd"><td><b>Total</b></td><td style="text-align:right"><b>${money(o.total)}</b></td></tr></table><p>Includes ${esc(o.revisions)} reasonable in-scope revision rounds. Timing: ${esc(o.timing)}. Full verified payment is required before development.</p><h2>Acceptance</h2><p>Please review this offer and the StorySites Service Terms below (version <b>${esc(o.termsVersion)}</b>). To proceed, use <b>Approve Proposal &amp; Cost</b> to accept proposal <b>v${esc(o.version)}</b>, the total price of <b>${money(o.total)}</b>, those service terms, and pay securely through Stripe Checkout.</p>${customerFacing?customerApprovalButton(p,q):''}<h2>StorySites Service Terms · ${esc(o.termsVersion)}</h2>${formattedTerms(terms)}<hr><p style="font-size:11px;color:#606970">FOOVISION LLC · StorySites™ | Offer ${esc(projectDisplayNo(q))} · v${esc(o.version)}</p></div>`}
 function offerBodyPlain(p,q){
  const o=q.offer||{};
  const approveUrl=offerCheckoutUrl(p,q);
@@ -515,7 +515,52 @@ function downloadCustomerOffer(){
   let p=person(),q=project(p);
   return htmlDownload(makeOfferHtml(),`StorySites_${q.id}_Offer_v${q.offer.version}.html`);
 }
-function makeOfferHtml(){let p=person(),q=project(p);return `<!doctype html><html><head><meta charset="utf-8"><title>StorySites Offer ${esc(q.id)}</title><style>body{font:15px/1.6 Arial;max-width:840px;margin:30px auto;padding:20px;color:#172029}.offerpaper{border:0}pre{white-space:pre-wrap}h1{font-size:32px}h2{margin-top:25px}@media print{body{margin:0;padding:8mm}}</style><style id="storysites-legal-layout">.legal-terms{font:13px/1.65 Arial,Helvetica,sans-serif;color:#334052;max-width:100%;overflow-wrap:anywhere}.legal-kicker{font-weight:700;font-size:12px;letter-spacing:.065em;color:#243548;margin:0 0 9px}.legal-heading{font-weight:800;font-size:13px;line-height:1.4;margin:20px 0 6px;color:#172029}.legal-paragraph{font-size:13px;line-height:1.65;margin:0 0 12px}.offerpaper .legal-terms{border-top:1px solid #e5e8e9;padding-top:16px;margin-top:14px}.offerpaper .legal-heading{font-size:13px;margin-top:17px}.offerpaper .legal-paragraph{font-size:12.5px;line-height:1.65}@media print{.legal-terms{break-inside:auto}.legal-heading{break-after:avoid}.legal-paragraph{orphans:3;widows:3}}</style></head><body>${offerDoc(p,q,true).replace('max-height:65vh;overflow:auto','max-height:none;overflow:visible')}<p style="font-size:10px;color:#777">Approve Proposal &amp; Cost opens Stripe Checkout on storysite-entry (secure server). Completing payment authorizes the charge; StorySites records the paid invoice via webhook. Stripe secrets must be set on the storysite-entry Netlify site, not on this portal site.</p></body></html>`}
+function makeOfferHtml(){let p=person(),q=project(p);return `<!doctype html><html><head><meta charset="utf-8"><title>StorySites Offer ${esc(projectDisplayNo(q))}</title><style>body{font:15px/1.6 Arial;max-width:840px;margin:30px auto;padding:20px;color:#172029}.offerpaper{border:0}pre{white-space:pre-wrap}h1{font-size:32px}h2{margin-top:25px}@media print{body{margin:0;padding:8mm}}</style><style id="storysites-legal-layout">.legal-terms{font:13px/1.65 Arial,Helvetica,sans-serif;color:#334052;max-width:100%;overflow-wrap:anywhere}.legal-kicker{font-weight:700;font-size:12px;letter-spacing:.065em;color:#243548;margin:0 0 9px}.legal-heading{font-weight:800;font-size:13px;line-height:1.4;margin:20px 0 6px;color:#172029}.legal-paragraph{font-size:13px;line-height:1.65;margin:0 0 12px}.offerpaper .legal-terms{border-top:1px solid #e5e8e9;padding-top:16px;margin-top:14px}.offerpaper .legal-heading{font-size:13px;margin-top:17px}.offerpaper .legal-paragraph{font-size:12.5px;line-height:1.65}@media print{.legal-terms{break-inside:auto}.legal-heading{break-after:avoid}.legal-paragraph{orphans:3;widows:3}}</style></head><body>${offerDoc(p,q,true).replace('max-height:65vh;overflow:auto','max-height:none;overflow:visible')}<p style="font-size:10px;color:#777">Approve Proposal &amp; Cost opens Stripe Checkout on storysite-entry (secure server). Completing payment authorizes the charge; StorySites records the paid invoice via webhook. Stripe secrets must be set on the storysite-entry Netlify site, not on this portal site.</p></body></html>`}
+function offerEmailRichHtml(p,q){
+  // Same branded document as the downloadable offer HTML. Gmail paste keeps inline styles.
+  const o=q.offer||{};
+  const terms=formattedTerms(o.termsText||state.terms.at(-1).body,true);
+  const paper=offerDoc(p,q,true)
+    .replace('max-height:65vh;overflow:auto','max-height:none;overflow:visible')
+    .replace(/<section class="legal-terms"[^>]*>[\s\S]*?<\/section>/i, terms);
+  return `<div style="margin:18px 0;padding:0;font:15px/1.6 Arial,Helvetica,sans-serif;color:#172029">${paper}</div>`;
+}
+async function copyHtmlForGmail(html, plain){
+  try{
+    if(navigator.clipboard&&window.ClipboardItem){
+      await navigator.clipboard.write([
+        new ClipboardItem({
+          'text/html': new Blob([html],{type:'text/html'}),
+          'text/plain': new Blob([plain],{type:'text/plain'}),
+        }),
+      ]);
+      return true;
+    }
+  }catch(err){ console.warn('ClipboardItem write failed', err); }
+  try{
+    const host=document.createElement('div');
+    host.contentEditable='true';
+    host.style.cssText='position:fixed;left:-9999px;top:0;opacity:0;';
+    host.innerHTML=html;
+    document.body.appendChild(host);
+    const range=document.createRange();
+    range.selectNodeContents(host);
+    const sel=window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    const ok=document.execCommand('copy');
+    sel.removeAllRanges();
+    host.remove();
+    if(ok) return true;
+  }catch(err){ console.warn('execCommand copy failed', err); }
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      await navigator.clipboard.writeText(plain);
+      return 'plain';
+    }
+  }catch(err){ console.warn('plain clipboard write failed', err); }
+  return false;
+}
 function reportHtml(p,q){let o=q.offer;const lines=[['Customer',p.name],['Email',p.email],['Project ID',q.id],['Project type',q.kind],['Service',q.service],['Proposal version',o?.version],['Scope',o?.scope],['Price',o?money(o.total):''],['Terms version',o?.termsVersion],['Offer sent',o?.sentAt],['Acceptance',q.accepted?.evidence],['Acceptance date',q.accepted?.at],['Payment reference',q.payment?.reference],['Payment verified',q.payment?.at],['Development start',q.startedAt],['Review requested',q.reviewAt],['Final approval',q.finalApproval?.evidence],['Delivery URL',q.delivery?.url],['Handoff',q.delivery?.note],['Closed',q.delivery?.at]].map(([k,v])=>`<tr><th style="text-align:left;vertical-align:top;width:210px;padding:8px;border:1px solid #ddd">${esc(k)}</th><td style="white-space:pre-wrap;padding:8px;border:1px solid #ddd">${esc(v||'—')}</td></tr>`).join('');return `<!doctype html><html><head><meta charset="utf-8"><title>StorySites Project Record ${esc(q.id)}</title></head><body style="font:13px/1.5 Arial;max-width:850px;margin:30px auto"><h1>STORY<span style="color:#eb6746">SITES</span>™</h1><h2>Customer Project Record · ${esc(q.id)}</h2><p>Prototype report. Supporting uploaded binaries must be downloaded separately.</p><table style="width:100%;border-collapse:collapse">${lines}</table><h3>Activity history</h3><ul>${q.events.map(e=>`<li>${esc(e.at)} — ${esc(e.action)} ${esc(e.detail)}</li>`).join('')}</ul><h3>Files index (content not embedded)</h3><ul>${[...(p.files||[]),...(q.files||[])].map(f=>`<li>${esc(f.name)} · ${esc(f.category)} · v${esc(f.version)}</li>`).join('')}</ul></body></html>`}
 function openDb(){return new Promise((resolve,reject)=>{let r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('files'))r.result.createObjectStore('files',{keyPath:'id'})};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
 async function filePut(item){let db=await openDb();return new Promise((resolve,reject)=>{let t=db.transaction('files','readwrite');t.objectStore('files').put(item);t.oncomplete=()=>{db.close();resolve()};t.onerror=()=>{db.close();reject(t.error)}})}
@@ -537,7 +582,7 @@ function emailIntro(cid){
   const b=`${reminder}\n\nHello ${p.name},\n\nThank you for your interest in StorySites. I'd love to learn more about what you have in mind and discuss what your personalized site might include.\n\nWould you be available for a brief phone call? Please share a couple of days and times that work for you.\n\nThank you,\nRichard\nFOOVISION LLC · StorySites™\n${reminder}`;
   openGmailDraft(p.email,sub,b,sender);
 }
-function offerEmail(){
+async function offerEmail(){
   let p=person(),q=project(p);if(!p||!q?.offer)return alert('Save an offer draft first.');
   const sender=storysitesSender();
   state.meta=state.meta||{};
@@ -545,8 +590,21 @@ function offerEmail(){
   persist();
   const reminder=senderAccountReminder();
   const subject='StorySites™ Personalized Offer';
-  const body=`${reminder}\n\nHello ${p.name},\n\nThank you for discussing your StorySite with me.\n\n${offerBodyPlain(p,q)}\n\nThank you,\nRichard\nFOOVISION LLC · StorySites™\n${reminder}`;
+  const richHtml=offerEmailRichHtml(p,q);
+  const plain=`${reminder}\n\nHello ${p.name},\n\nThank you for discussing your StorySite with me.\n\n${offerBodyPlain(p,q)}\n\nThank you,\nRichard\nFOOVISION LLC · StorySites™\n${reminder}`;
+  const copied=await copyHtmlForGmail(richHtml, plain);
+  // Gmail compose URLs cannot carry rich HTML. Prefill a short draft, then the
+  // branded offer HTML (same look as the downloadable offer) is ready to paste.
+  const body=`${reminder}\n\nHello ${p.name},\n\nThank you for discussing your StorySite with me.\n\nBelow is your personalized offer.\n\n${copied?'(Click in this message body and press Ctrl+V / Cmd+V to paste the branded StorySites offer.)':' '}\n\n`;
   openGmailDraft(p.email,subject,body,sender);
+  if(copied===true){
+    alert('The branded offer was copied. In the Gmail draft, click the message body and press Ctrl+V (Cmd+V on Mac) so the full HTML offer appears under “Below is your personalized offer.”');
+  }else if(copied==='plain'){
+    alert('A plain-text offer was copied. Paste it into the Gmail draft with Ctrl+V / Cmd+V. For the full branded look, use Download Offer HTML if needed.');
+  }else{
+    alert('Could not copy the branded offer automatically. Use Download Offer HTML, then paste or attach it in Gmail.');
+    downloadCustomerOffer();
+  }
 }
 function backup(){dl(new Blob([JSON.stringify({format:'StorySites-Simple-v1',exported:now(),records:state},null,2)],{type:'application/json'}),'StorySites_Simple_Demo_Backup.json')}
 async function run(cmd){let [a,ref]=cmd.split(':');let p=person(),q=project(p);if(a==='close')return closeModal();
