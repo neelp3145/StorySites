@@ -513,7 +513,7 @@ function offerEmail(){
   downloadCustomerOffer();
   const reminder=senderAccountReminder();
   const subject='StorySites™ Personalized Offer — '+q.id+' v'+o.version;
-  const body=`${reminder}\n\nHello ${p.name},\n\nThank you for discussing your StorySite with me. Attached is your personalized StorySites offer (proposal v${o.version}) including the service terms (${o.termsVersion}).\n\nPlease review the scope, deliverables, total price (${money(o.total)}) and terms. To approve and pay, open the attached HTML offer in a browser and click “Approve Proposal & Cost”. That opens secure Stripe Checkout for the proposal total. Work begins after payment is completed.\n\nThank you,\nRichard\nFOOVISION LLC · StorySites™\n${reminder}\n\nNOTE: Attach the downloaded offer HTML before sending.`;
+  const body=`${reminder}\n\nHello ${p.name},\n\nThank you for discussing your StorySite with me. Below is your personalized StorySites offer (proposal v${o.version}) including the service terms (${o.termsVersion}).\n\nPlease review the scope, deliverables, total price (${money(o.total)}) and terms. To approve and pay, open the attached HTML offer in a browser and click “Approve Proposal & Cost”. That opens secure Stripe Checkout for the proposal total. Work begins after payment is completed.\n\nThank you,\nRichard\nFOOVISION LLC · StorySites™\n${reminder}\n\nNOTE: Attach the downloaded offer HTML before sending.`;
   openGmailDraft(p.email,subject,body,sender);
 }
 function backup(){dl(new Blob([JSON.stringify({format:'StorySites-Simple-v1',exported:now(),records:state},null,2)],{type:'application/json'}),'StorySites_Simple_Demo_Backup.json')}
