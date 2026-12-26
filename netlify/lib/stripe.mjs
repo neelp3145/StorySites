@@ -87,9 +87,11 @@ export function appOrigin(event) {
   // Checkout return pages live on the Drop site. Portal-hosted functions
   // should still send customers back to those static pages.
   if (/portal-experiment|storysites-mgmt-portal/i.test(host)) {
-    return "https://storysite-entry.netlify.app";
+    // Drop uploads wipe marketing-site functions and /pay pages.
+    // Portal-hosted checkout should return customers to pages this site serves.
+    return "https://portal-experiment.netlify.app";
   }
   const proto = headers["x-forwarded-proto"] || "https";
   if (host) return `${proto}://${host}`;
-  return "https://storysite-entry.netlify.app";
+  return "https://story-sites.com";
 }

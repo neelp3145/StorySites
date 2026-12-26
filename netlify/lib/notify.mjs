@@ -6,7 +6,7 @@
  */
 
 const FORM_NAME = "storysite-inquiries";
-const ENTRY_ORIGIN = "https://storysite-entry.netlify.app";
+const ENTRY_ORIGIN = "https://story-sites.com";
 
 function formEndpoint() {
   const base = (

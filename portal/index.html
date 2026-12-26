@@ -353,11 +353,12 @@ function formattedTerms(value,email=false){
 // email; it DOES NOT send mail, prove identity, or update the dashboard automatically.
 // Production must replace this with an authenticated, server-verified acceptance endpoint.
 function offerCheckoutBase(){
-  // Customer-facing offer HTML is often opened from file:// — always use the entry
-  // site's Stripe secret. portal-experiment may carry a non-secret Stripe key.
+  // Customer-facing offer HTML is often opened from file://. A Drop upload
+  // replaces the marketing site and removes its Functions, so Approve uses
+  // the durable portal backend.
   const fromMeta=String(state.meta?.checkoutBase||'').trim();
   if(/^https?:\/\//i.test(fromMeta)) return fromMeta.replace(/\/$/,'');
-  return 'https://storysite-entry.netlify.app';
+  return 'https://portal-experiment.netlify.app';
 }
 function offerCheckoutUrl(p,q){
   const o=q.offer||{};

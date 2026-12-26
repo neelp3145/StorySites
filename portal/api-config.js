@@ -14,5 +14,5 @@
     host === "portal-experiment.netlify.app" ||
     host === "storysites-mgmt-portal.netlify.app";
   window.STORYSITES_API_BASE = onPortal ? "" : "https://portal-experiment.netlify.app";
-  window.STORYSITES_API_FALLBACK = "https://storysite-entry.netlify.app";
+  window.STORYSITES_API_FALLBACK = "https://story-sites.com";
 })();

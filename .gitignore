@@ -22,5 +22,6 @@ __pycache__/
 .netlify-keep-drop-publish
 portal/functions
 portal/lib
+portal/pay
 portal/node_modules
 deno.lock

@@ -8,10 +8,20 @@
 
 ### Why `#contact` breaks after a new Drop
 
-A new Netlify Drop publishes **only** the dropped files on **storysite-entry**.
-That removes Functions on that site. The durable API and management portal
-now live on **portal-experiment**, so a Drop upload does not take the backend down.
-A Git deploy of storysite-entry rebuilds from the live Drop homepage, so a
+A new Netlify Drop publishes **only** the dropped files on the marketing site
+([story-sites.com](https://story-sites.com/), also reachable at
+storysite-entry.netlify.app). That removes Functions, `_redirects`, and `/pay`
+pages from that site. The durable API lives on **portal-experiment**, so a Drop
+upload does not delete the backend itself.
+
+The live Drop form posts to `https://portal-experiment.netlify.app/api/inquiries`.
+Browsers only allow that cross-origin call when the portal replies with
+`Access-Control-Allow-Origin` for the page's domain. After the public domain
+changed to `https://story-sites.com`, that origin has to be on the allowlist.
+If it is missing, the form falls through and can show the thank-you page
+without saving the inquiry.
+
+A Git deploy of the marketing site rebuilds from the live Drop homepage, so a
 backend code push does not replace the marketing HTML.
 
 Each saved signup also posts the existing `storysite-inquiries` Netlify Form,
@@ -61,9 +71,9 @@ That script:
 
 4. Verify:
 
-- https://storysite-entry.netlify.app/ — Drop homepage unchanged  
-- https://storysite-entry.netlify.app/#contact — submit saves a row  
-- https://storysite-entry.netlify.app/contact — Function form  
+- https://story-sites.com/ — Drop homepage unchanged  
+- https://story-sites.com/#contact — submit saves a row  
+- https://story-sites.com/contact — Function form (after keep-drop)  
 - Submit → row in Supabase / portal **New inquiries**
 
 ## If Drop was already overwritten by a Git deploy

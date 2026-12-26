@@ -34,7 +34,7 @@ import { patchDropContactForm } from "./drop-contact.mjs";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const outDir = join(root, ".netlify-keep-drop-publish");
 const entryUrl = (
-  process.env.STORYSITES_PUBLIC_URL || "https://storysite-entry.netlify.app"
+  process.env.STORYSITES_PUBLIC_URL || "https://story-sites.com"
 ).replace(/\/$/, "");
 
 function fail(message) {

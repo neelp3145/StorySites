@@ -1,5 +1,7 @@
 /** Allowed browser origins for StorySites Netlify Functions (CORS). */
 export const STORYSITES_ALLOWED_ORIGINS = new Set([
+  "https://story-sites.com",
+  "https://www.story-sites.com",
   "https://storysite-entry.netlify.app",
   "https://portal-experiment.netlify.app",
   "https://storysites-mgmt-portal.netlify.app",
@@ -16,8 +18,7 @@ export const STORYSITES_ALLOWED_ORIGINS = new Set([
 export const STORYSITES_PORTAL_DEFAULT =
   "https://portal-experiment.netlify.app";
 
-export const STORYSITES_ENTRY_DEFAULT =
-  "https://storysite-entry.netlify.app";
+export const STORYSITES_ENTRY_DEFAULT = "https://story-sites.com";
 
 export function allowOrigin(origin, fallback = STORYSITES_ENTRY_DEFAULT) {
   if (origin && STORYSITES_ALLOWED_ORIGINS.has(origin)) return origin;

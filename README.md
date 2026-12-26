@@ -7,7 +7,7 @@ This repository is the **Netlify-hosted** site and inquiry backend. Submissions 
 ## What it does
 
 1. **Landing page** — Netlify Drop at `/` (keep intact; **not** stored in GitHub).
-2. **Contact wiring** — Drop `#contact` and [`/contact`](https://storysite-entry.netlify.app/contact) both reach Supabase through keep-drop Functions.
+2. **Contact wiring** — Drop `#contact` on [story-sites.com](https://story-sites.com/) posts to the durable portal API. `/contact` on the marketing site still works after keep-drop.
 3. **Database** — rows land in Supabase `inquiries` for the portal.
 
 ## Architecture
@@ -70,19 +70,20 @@ Deploy the management UI to https://portal-experiment.netlify.app with
 **Base directory = `portal`** (so the root config does not publish the
 marketing `site/`). Details: [`portal/README.md`](portal/README.md).
 
-On **storysite-entry**, set `STORYSITES_PORTAL_URL=https://portal-experiment.netlify.app`
-so Stripe cancel URLs and CORS point at the live portal.
+On **portal-experiment**, set `STORYSITES_PUBLIC_URL=https://story-sites.com`
+and `STORYSITES_PORTAL_URL=https://portal-experiment.netlify.app`
+so Stripe return URLs and signup email notifications use the live marketing site.
 
 ## Stripe Checkout
 
 Invoices can be paid through [Stripe Checkout](https://docs.stripe.com/payments/checkout).
 
 1. Run `supabase/migrations/005_invoice_stripe_fields.sql`
-2. On **storysite-entry** Netlify env (not portal-experiment — the portal has no
-   functions), set `STRIPE_SECRET_KEY` (Stripe secret key, `sk_test_…` or
-   `sk_live_…`) and `STRIPE_WEBHOOK_SECRET`
+2. On **portal-experiment** Netlify env, set `STRIPE_SECRET_KEY` (Stripe secret
+   key, `sk_test_…` or `sk_live_…`) and `STRIPE_WEBHOOK_SECRET`. A new Drop
+   removes Functions from the marketing site, so checkout must live on the portal.
 3. In Stripe Dashboard → Developers → Webhooks, add endpoint:
-   `https://storysite-entry.netlify.app/api/stripe-webhook`
+   `https://portal-experiment.netlify.app/api/stripe-webhook`
    for event `checkout.session.completed` (and optionally `checkout.session.async_payment_succeeded`)
 4. In the management portal **Invoices** tab, click **Collect payment**, **or** use the branded offer
    **Approve Proposal & Cost** button, which opens `/api/offer-checkout` and creates (or reuses) the
@@ -98,8 +99,10 @@ Invoices can be paid through [Stripe Checkout](https://docs.stripe.com/payments/
    (see [`.env.netlify.example`](.env.netlify.example))
 3. Keep Drop as the published homepage. Do **not** use Git continuous deploy
    with publish=`site` over production (it replaces Drop).
-4. Run `npm run deploy:keep-drop` after every new Drop, then submit
-   https://storysite-entry.netlify.app/#contact and confirm the row in
-   Supabase / portal **New inquiries**.
+4. After a new Drop, confirm https://story-sites.com/#contact still saves a row
+   in Supabase / portal **New inquiries**. The form posts to portal-experiment,
+   so the marketing deploy does not need to keep Functions for that path.
+   `npm run deploy:keep-drop` is only needed if you also want `/contact` and
+   same-origin marketing Functions restored.
 
 More detail: [`docs/netlify-frontend.md`](docs/netlify-frontend.md).
